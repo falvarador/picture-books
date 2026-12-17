@@ -1,0 +1,310 @@
+---
+interface Props {
+  layerIndex: 0 | 1 | 2 | 3;
+  motif: string;
+  lightDirection?: 'left' | 'right' | 'top' | 'center';
+  depthLabel: string;
+  showBadge?: boolean;
+}
+
+const {
+  layerIndex,
+  motif,
+  lightDirection = 'right',
+  depthLabel,
+  showBadge = true,
+} = Astro.props;
+
+const beamPoints: Record<string, string> = {
+  left: '0,0 440,0 980,900 420,900',
+  right: '1160,0 1600,0 1180,900 620,900',
+  top: '540,0 1060,0 1280,900 320,900',
+  center: '660,0 940,0 1180,900 420,900',
+};
+---
+
+<div class="placeholder-art" data-layer-index={layerIndex} aria-hidden="true">
+  {layerIndex === 0 && (
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="placeholder-svg">
+      <defs>
+        <linearGradient id={`sky-${motif}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" style="stop-color: var(--scene-sky-top)" />
+          <stop offset="56%" style="stop-color: var(--scene-sky-mid)" />
+          <stop offset="100%" style="stop-color: var(--scene-sky-bottom)" />
+        </linearGradient>
+        <radialGradient id={`orb-${motif}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" style="stop-color: var(--scene-particle-color); stop-opacity: 0.92" />
+          <stop offset="55%" style="stop-color: var(--scene-particle-glow); stop-opacity: 0.45" />
+          <stop offset="100%" style="stop-color: var(--scene-sky-mid); stop-opacity: 0" />
+        </radialGradient>
+        <linearGradient id={`beam-${motif}`} x1="0.5" y1="0" x2="0.5" y2="1">
+          <stop offset="0%" style="stop-color: var(--scene-particle-color); stop-opacity: 0.34" />
+          <stop offset="100%" style="stop-color: var(--scene-particle-color); stop-opacity: 0" />
+        </linearGradient>
+      </defs>
+
+      <rect width="1600" height="900" fill={`url(#sky-${motif})`} />
+
+      <circle
+        cx={lightDirection === 'left' ? 320 : lightDirection === 'right' ? 1260 : 800}
+        cy={lightDirection === 'top' ? 160 : 230}
+        r="210"
+        fill={`url(#orb-${motif})`}
+      />
+      <circle
+        cx={lightDirection === 'left' ? 320 : lightDirection === 'right' ? 1260 : 800}
+        cy={lightDirection === 'top' ? 160 : 230}
+        r="52"
+        style="fill: var(--scene-particle-color); opacity: 0.72;"
+      />
+
+      <polygon points={beamPoints[lightDirection] ?? beamPoints.right} fill={`url(#beam-${motif})`} />
+
+      <path
+        d="M0 620 Q280 510 560 580 T1120 555 T1600 600 L1600 900 L0 900 Z"
+        style="fill: var(--scene-far-hill); opacity: 0.48;"
+      />
+      <path
+        d="M0 690 Q360 610 740 665 T1360 635 L1600 665 L1600 900 L0 900 Z"
+        style="fill: var(--scene-far-hill); opacity: 0.76;"
+      />
+    </svg>
+  )}
+
+  {layerIndex === 1 && (
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="placeholder-svg">
+      <!-- Distant forest grove silhouettes -->
+      <g style="fill: var(--scene-mid-foliage); opacity: 0.62;">
+        <path d="M120 900 L145 360 L195 360 L220 900 Z" />
+        <ellipse cx="170" cy="310" rx="150" ry="120" />
+        <path d="M1380 900 L1405 330 L1455 330 L1480 900 Z" />
+        <ellipse cx="1430" cy="290" rx="165" ry="125" />
+      </g>
+
+      {(motif === 'valley-river' || motif === 'rushing-stream' || motif === 'stone-bridge' || motif === 'valley-return') && (
+        <g>
+          <path
+            d="M0 725 Q480 685 880 730 T1600 715 L1600 900 L0 900 Z"
+            style="fill: var(--scene-mid-foliage); opacity: 0.85;"
+          />
+          <path
+            d={
+              motif === 'rushing-stream'
+                ? 'M180 900 Q540 745 860 765 T1460 715 L1600 845 L1600 900 Z'
+                : 'M240 900 Q590 770 920 790 T1460 745 L1600 870 L1600 900 Z'
+            }
+            style="fill: var(--scene-sky-top); opacity: 0.68;"
+          />
+          {motif === 'stone-bridge' && (
+            <g style="fill: var(--scene-far-hill);">
+              <ellipse cx="640" cy="815" rx="56" ry="24" />
+              <ellipse cx="775" cy="805" rx="64" ry="26" />
+              <ellipse cx="910" cy="812" rx="58" ry="24" />
+              <ellipse cx="1040" cy="822" rx="54" ry="22" />
+            </g>
+          )}
+        </g>
+      )}
+
+      {(motif === 'sunlit-forest' || motif === 'fallen-branches' || motif === 'leaf-path' || motif === 'sabio-counsel' || motif === 'cover') && (
+        <g>
+          <path
+            d="M0 710 Q420 660 820 705 T1600 695 L1600 900 L0 900 Z"
+            style="fill: var(--scene-mid-foliage);"
+          />
+          <path
+            d="M520 900 Q740 775 840 700 Q920 775 1120 900 Z"
+            style="fill: var(--scene-sky-bottom); opacity: 0.35;"
+          />
+          {motif === 'fallen-branches' && (
+            <g style="fill: var(--scene-bark);">
+              <rect x="460" y="655" width="660" height="44" rx="22" transform="rotate(-7 790 677)" />
+              <rect x="520" y="695" width="540" height="34" rx="17" transform="rotate(6 790 712)" />
+            </g>
+          )}
+          {motif === 'leaf-path' && (
+            <g style="fill: var(--scene-accent); opacity: 0.85;">
+              <ellipse cx="620" cy="810" rx="52" ry="18" transform="rotate(-8 620 810)" />
+              <ellipse cx="745" cy="795" rx="56" ry="19" transform="rotate(5 745 795)" />
+              <ellipse cx="875" cy="805" rx="54" ry="18" transform="rotate(-6 875 805)" />
+              <ellipse cx="995" cy="822" rx="48" ry="16" transform="rotate(8 995 822)" />
+            </g>
+          )}
+        </g>
+      )}
+
+      {(motif === 'steep-hill-wind' || motif === 'friendship-chain') && (
+        <g>
+          <path
+            d="M0 860 L540 620 L1080 410 L1600 410 L1600 900 L0 900 Z"
+            style="fill: var(--scene-mid-foliage);"
+          />
+          <path
+            d="M120 420 Q380 390 620 430 M200 500 Q460 470 720 510"
+            fill="none"
+            stroke-width="6"
+            stroke-linecap="round"
+            style="stroke: var(--scene-particle-color); opacity: 0.45;"
+          />
+        </g>
+      )}
+
+      {(motif === 'golden-tree' || motif === 'starry-finale') && (
+        <g>
+          <path
+            d="M0 735 Q460 680 800 715 T1600 735 L1600 900 L0 900 Z"
+            style="fill: var(--scene-mid-foliage);"
+          />
+          {motif === 'golden-tree' && (
+            <g>
+              <circle cx="800" cy="360" r="260" style="fill: var(--scene-particle-glow); opacity: 0.65;" />
+              <path
+                d="M750 740 Q768 540 742 390 L858 390 Q832 540 850 740 Z"
+                style="fill: var(--scene-bark);"
+              />
+              <ellipse cx="800" cy="310" rx="280" ry="190" style="fill: var(--scene-accent); opacity: 0.92;" />
+              <ellipse cx="720" cy="270" rx="150" ry="110" style="fill: var(--scene-particle-color); opacity: 0.65;" />
+            </g>
+          )}
+        </g>
+      )}
+    </svg>
+  )}
+
+  {layerIndex === 2 && (
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="placeholder-svg">
+      <!-- Friendly diorama character silhouettes colored from the character turnaround sheet -->
+      <g transform="translate(0, 20)">
+        {/* Pie Pequeño (warm olive-taupe sauropod) */}
+        <g transform="translate(650, 560)">
+          <ellipse cx="58" cy="145" rx="54" ry="34" fill="#9b8b69" />
+          <path d="M72 130 Q84 42 74 14 Q92 4 106 20 Q98 62 94 134 Z" fill="#9b8b69" />
+          <ellipse cx="94" cy="16" rx="24" ry="17" fill="#a89874" />
+          <circle cx="101" cy="13" r="3.5" fill="#2b241c" />
+          <rect x="26" y="160" width="16" height="44" rx="7" fill="#8b7b5b" />
+          <rect x="70" y="160" width="16" height="44" rx="7" fill="#8b7b5b" />
+        </g>
+
+        {/* Cera (burnt-orange triceratops) */}
+        <g transform="translate(500, 650)">
+          <ellipse cx="64" cy="70" rx="52" ry="34" fill="#d47243" />
+          <circle cx="108" cy="52" r="28" fill="#df8252" />
+          <path d="M116 32 L134 18 L124 44 Z" fill="#f1d9b7" />
+          <circle cx="114" cy="48" r="3.2" fill="#2b241c" />
+          <rect x="30" y="92" width="15" height="28" rx="6" fill="#bd6136" />
+          <rect x="76" y="92" width="15" height="28" rx="6" fill="#bd6136" />
+        </g>
+
+        {/* Pato (fresh leaf-green duckbill) */}
+        <g transform="translate(815, 650)">
+          <ellipse cx="42" cy="72" rx="34" ry="38" fill="#7fae63" />
+          <circle cx="48" cy="24" r="22" fill="#8ec070" />
+          <ellipse cx="64" cy="26" rx="14" ry="9" fill="#9dcf7d" />
+          <circle cx="52" cy="20" r="3" fill="#222a1e" />
+          <rect x="26" y="102" width="12" height="24" rx="5" fill="#6f9c54" />
+          <rect x="46" y="102" width="12" height="24" rx="5" fill="#6f9c54" />
+        </g>
+
+        {/* Espora (soft lavender-blue stegosaurus with golden plates) */}
+        <g transform="translate(920, 675)">
+          <path d="M22 38 L34 14 L46 38 M44 34 L58 10 L70 34 M68 38 L80 18 L92 38" fill="#dfb567" />
+          <ellipse cx="58" cy="58" rx="44" ry="26" fill="#7c8db6" />
+          <circle cx="102" cy="54" r="18" fill="#8c9dc6" />
+          <circle cx="108" cy="51" r="2.8" fill="#202534" />
+          <rect x="32" y="76" width="12" height="22" rx="5" fill="#6d7ea5" />
+          <rect x="70" y="76" width="12" height="22" rx="5" fill="#6d7ea5" />
+        </g>
+
+        {/* Petrie (warm terracotta flyer) */}
+        <g transform={motif === 'steep-hill-wind' ? 'translate(740, 390)' : 'translate(610, 440)'}>
+          <path d="M10 38 Q48 8 82 38 Q56 46 42 42 Q26 48 10 38 Z" fill="#b46c47" />
+          <circle cx="52" cy="30" r="12" fill="#c37b54" />
+          <polygon points="62,28 84,32 62,36" fill="#d99a64" />
+        </g>
+
+        {/* Sabio appears in valley scenes and finale */}
+        {(motif === 'valley-river' || motif === 'sabio-counsel' || motif === 'valley-return' || motif === 'starry-finale' || motif === 'cover') && (
+          <g transform="translate(1060, 455)">
+            <ellipse cx="75" cy="215" rx="70" ry="44" fill="#8e9588" />
+            <path d="M40 190 Q24 72 44 26 Q62 12 78 30 Q68 95 72 198 Z" fill="#8e9588" />
+            <ellipse cx="52" cy="28" rx="30" ry="20" fill="#9ca396" />
+            <circle cx="44" cy="24" r="3.5" fill="#242722" />
+            <rect x="36" y="242" width="20" height="58" rx="8" fill="#7c8276" />
+            <rect x="94" y="242" width="20" height="58" rx="8" fill="#7c8276" />
+          </g>
+        )}
+      </g>
+    </svg>
+  )}
+
+  {layerIndex === 3 && (
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="placeholder-svg">
+      {/* Framing ancient trunks and mossy ferns around outer corners, keeping center clear */}
+      <g style="fill: var(--scene-fg-foliage);">
+        <path d="M-20 0 L150 0 Q125 460 190 900 L-20 900 Z" />
+        <path d="M1440 0 L1620 0 L1620 900 L1410 900 Q1475 450 1440 0 Z" />
+        <ellipse cx="220" cy="40" rx="280" ry="95" />
+        <ellipse cx="1380" cy="45" rx="290" ry="98" />
+        <path d="M0 845 Q170 760 360 885 L0 900 Z" />
+        <path d="M1600 840 Q1410 755 1230 885 L1600 900 Z" />
+      </g>
+    </svg>
+  )}
+
+  {showBadge && (
+    <span class="placeholder-tag">
+      {depthLabel}
+    </span>
+  )}
+</div>
+
+<style>
+  @layer components {
+    .placeholder-art {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .placeholder-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .placeholder-tag {
+      position: absolute;
+      right: clamp(4.5rem, 8vw, 7.5rem);
+      bottom: calc(5.25rem + var(--layer-tag-offset, 0rem));
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--scene-text-primary);
+      background-color: var(--scene-card-bg);
+      border: 1px solid var(--scene-card-border);
+      opacity: 0.84;
+    }
+
+    .placeholder-art[data-layer-index='0'] {
+      --layer-tag-offset: 6rem;
+    }
+
+    .placeholder-art[data-layer-index='1'] {
+      --layer-tag-offset: 4rem;
+    }
+
+    .placeholder-art[data-layer-index='2'] {
+      --layer-tag-offset: 2rem;
+    }
+
+    .placeholder-art[data-layer-index='3'] {
+      --layer-tag-offset: 0rem;
+    }
+
+    [data-loaded='true'] > .placeholder-art {
+      display: none;
+    }
+  }
+</style>

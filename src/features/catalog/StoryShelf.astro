@@ -1,0 +1,10 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import StoryCard from './StoryCard.astro';
+
+interface Props { stories: CollectionEntry<'stories'>[] }
+const { stories } = Astro.props;
+---
+<main aria-label="Biblioteca de cuentos">
+  {stories.map((story, index) => <StoryCard story={story} index={index} stories={stories} />)}
+</main>

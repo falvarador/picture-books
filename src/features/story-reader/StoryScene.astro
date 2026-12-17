@@ -1,0 +1,147 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Diorama from './Diorama.astro';
+import { publicAsset } from '../../shared/utils/public-asset';
+
+interface Props {
+  data: CollectionEntry<'stories'>['data'];
+  index: number;
+  paragraphsHtml: string[];
+}
+
+const { data, index, paragraphsHtml } = Astro.props;
+const scene = data.scenes[index];
+const cue = publicAsset(scene.highlightSfx);
+---
+<story-scene
+  id={scene.id}
+  data-scene-index={index}
+  data-time-of-day={scene.timeOfDay}
+  data-copy-align={scene.copyAlign}
+  data-highlight-sfx={cue}
+  aria-label={`Escena ${index+1}: ${scene.label}`}
+>
+  <div class="stage">
+    <div class="art" style={index === 0 ? `view-transition-name: story-cover-${data.slug}` : undefined}>
+      <Diorama data={data} scene={scene} eager={index === 0} />
+    </div>
+    <article tabindex="0">
+      <h2>{scene.label}</h2>
+      {paragraphsHtml.map(html => <p set:html={html} />)}
+      {cue && scene.highlightLabel && <button type="button">{scene.highlightLabel}</button>}
+      {index === data.scenes.length - 1 && <div class="end">
+        <a href={`#${data.scenes[0].id}`}>Leer otra vez</a>
+        <a href="/">Volver a la biblioteca</a>
+      </div>}
+    </article>
+  </div>
+</story-scene>
+
+<style>
+  @layer components {
+    story-scene {
+      display: block;
+      min-height: 135dvh;
+      view-timeline: --scene block;
+    }
+    .stage {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      padding: 5rem 5vw 6rem;
+      isolation: isolate;
+    }
+    .art { position: absolute; inset: 0; z-index: -1; }
+    [data-copy-align='right'] .stage { justify-content: flex-end; }
+    [data-copy-align='center'] .stage { justify-content: center; align-items: flex-start; }
+    article {
+      width: min(37vw, 36rem);
+      max-height: 100%;
+      overflow: auto;
+      scrollbar-width: thin;
+      padding: clamp(1.35rem, 2.3vw, 2.7rem);
+      border: 1px solid var(--scene-card-border);
+      background: color-mix(in oklab, var(--scene-card-bg) 96%, var(--scene-sky-bottom));
+      border-radius: 1.75rem;
+      box-shadow: 0 12px 48px #131b132a, inset 0 0 0 5px #ffffff26;
+      font-size: clamp(1.075rem, 1.46vw, 1.45rem);
+      font-weight: 580;
+      line-height: 1.57;
+      color: var(--scene-text-primary);
+      text-wrap: pretty;
+      & h2 { font-size: 1.45em; margin-bottom: .65em; text-wrap: balance; }
+      & p + p { margin-top: .75em; }
+      & strong { font-weight: 900; }
+      & button, & a { font-weight: 850; font-size: .9em; }
+      & button { background: transparent; border: 1px solid; border-radius: 3em; padding: .5em 1em; margin-top: 1em; }
+    }
+    .end {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .3rem 1rem;
+      margin-top: 1em;
+      color: var(--scene-accent);
+    }
+    @media (max-aspect-ratio: 11/10) {
+      .stage { align-items: flex-start; justify-content: center; padding: max(4.65rem, 8.5dvh) 4vw 0; }
+      article {
+        width: 100%;
+        max-height: 44dvh;
+        padding: 1rem 1.25rem;
+        font-size: clamp(1rem, 2.05dvh, 1.3rem);
+        line-height: 1.42;
+        & h2 { font-size: 1.2em; margin-bottom: .45em; }
+      }
+      [data-copy-align='right'] .stage { justify-content: center; }
+    }
+    @media (max-height: 38rem) and (min-aspect-ratio: 11/10) {
+      .stage { padding: 4rem 3vw 1rem; }
+      article { font-size: 1rem; padding: 1rem; width: 42vw; line-height: 1.4; }
+      article h2 { font-size: 1.22em; margin-bottom: .45rem; }
+    }
+    @media (max-height: 38rem), (max-aspect-ratio: 11/10) {
+      .stage { height: auto; min-height: 100dvh; }
+      article { max-height: none; overflow: visible; }
+    }
+    @media (max-aspect-ratio: 11/10) {
+      .stage { padding-bottom: calc(min(62vw, 40dvh) + 4.8rem); }
+    }
+    @media (max-aspect-ratio: 11/10) and (max-height: 46rem) {
+      .stage { padding-bottom: calc(31dvh + 4.8rem); }
+      article { padding: .85rem 1rem; line-height: 1.35; }
+    }
+    @media (max-aspect-ratio: 11/10) and (max-height: 38rem) {
+      .stage { padding-block: 4rem 34dvh; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      @supports ((animation-timeline: view()) and (animation-range: entry)) {
+        :global(html:not([data-paused])) article {
+          animation: arrive linear backwards;
+          animation-timeline: --scene;
+          animation-range: entry 0% entry 80%;
+        }
+        @keyframes arrive {
+          from { transform: translate3d(0, 2rem, 0); opacity: .4; }
+        }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      story-scene { min-height: 100dvh; }
+    }
+  }
+</style>
+
+<script>
+  class StoryScene extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('button')?.addEventListener('click', () => {
+        this.dispatchEvent(new CustomEvent('story:play-highlight', {
+          bubbles: true, detail: { highlightSfx: this.dataset.highlightSfx },
+        }));
+      });
+    }
+  }
+  customElements.define('story-scene', StoryScene);
+</script>

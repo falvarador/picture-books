@@ -1,0 +1,45 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  lang?: string;
+  bodyClass?: string;
+}
+
+const {
+  title,
+  description = 'Colección interactiva de cuentos ilustrados en diorama 2.5D.',
+  lang = 'es',
+  bodyClass = '',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/fraunces.ttf" as="font" type="font/ttf" crossorigin />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+  </head>
+  <body class={bodyClass}>
+    <slot />
+    <script is:inline>
+      window.addEventListener('pagereveal', (event) => {
+        if (!event.viewTransition || !window.navigation?.activation) return;
+        const fromPath = new URL(window.navigation.activation.from.url).pathname;
+        const toPath = new URL(window.navigation.activation.entry.url).pathname;
+        if (toPath.startsWith('/stories/') && !fromPath.startsWith('/stories/')) {
+          event.viewTransition.types.add('to-story');
+        } else if (!toPath.startsWith('/stories/') && fromPath.startsWith('/stories/')) {
+          event.viewTransition.types.add('to-catalog');
+        }
+      });
+    </script>
+  </body>
+</html>

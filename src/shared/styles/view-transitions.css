@@ -1,0 +1,58 @@
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 460ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :active-view-transition-type(to-story) {
+    &::view-transition-old(root) {
+      animation: 380ms cubic-bezier(0.22, 1, 0.36, 1) both fade-slide-out-left;
+    }
+
+    &::view-transition-new(root) {
+      animation: 460ms cubic-bezier(0.22, 1, 0.36, 1) both fade-slide-in-right;
+    }
+  }
+
+  :active-view-transition-type(to-catalog) {
+    &::view-transition-old(root) {
+      animation: 380ms cubic-bezier(0.22, 1, 0.36, 1) both fade-slide-out-right;
+    }
+
+    &::view-transition-new(root) {
+      animation: 460ms cubic-bezier(0.22, 1, 0.36, 1) both fade-slide-in-left;
+    }
+  }
+}
+
+@keyframes fade-slide-out-left {
+  to {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+}
+
+@keyframes fade-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+}
+
+@keyframes fade-slide-out-right {
+  to {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+}
+
+@keyframes fade-slide-in-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+}

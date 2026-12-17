@@ -1,0 +1,324 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ReadingTools from '../../shared/ReadingTools.astro';
+import { publicAsset } from '../../shared/utils/public-asset';
+import Diorama from '../story-reader/Diorama.astro';
+
+type Story = CollectionEntry<'stories'>;
+interface Props { story: Story; index: number; stories: Story[] }
+const { story: {data}, index, stories } = Astro.props;
+const [first, second] = data.title.split(/ y el (.+)/, 2);
+const characters = Object.values(data.characters ?? {});
+const path = `/stories/${data.slug}/`;
+---
+<story-card id={data.slug}>
+  <section class="hero" aria-label={data.title}>
+    <div class="art" style={`view-transition-name: story-cover-${data.slug}`}>
+      <Diorama data={data} eager={index === 0}/>
+    </div>
+    <header>
+      <a href="/" class="brand"><img src="/favicon.svg" alt="" width="49" height="44"/>Cuentos en Diorama</a>
+      <div class="actions">
+        {stories.length > 1 && <button class="tool library" data-dialog="library" aria-label="Biblioteca">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3v18m5-18v18m4-17 6 17"/></svg>
+        </button>}
+        {characters.length > 0 && <button class="tool characters" data-dialog="friends" aria-label="Personajes">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <ellipse cx="5" cy="8" rx="2.5" ry="4" transform="rotate(-25 5 8)"/>
+            <ellipse cx="12" cy="5.5" rx="2.5" ry="4"/>
+            <ellipse cx="19" cy="8" rx="2.5" ry="4" transform="rotate(25 19 8)"/>
+            <path d="M4 18q0-2 4-6 4-4 8 0 4 4 4 6c0 6-5 3-8 3s-8 3-8-3"/>
+          </svg>
+          <span>Personajes</span>
+        </button>}
+        <ReadingTools/>
+      </div>
+    </header>
+    <div class="copy">
+      <h1 style={`view-transition-name: story-title-${data.slug}`} aria-label={data.title}>
+        {first}
+        {second && <>
+          <span class="connector">
+            {[0,1].map((side) => <>
+              {side === 1 && 'y el'}
+              <svg viewBox="0 0 112 32" fill="currentColor" aria-hidden="true">
+                <path d="M2 23Q51 10 109 19Q50 13 2 23M64 16Q48 15 42 3Q56 3 64 16M87 17Q68 14 65 1Q82 5 87 17M78 16Q69 30 53 29Q61 18 78 16M50 17Q38 28 26 28Q32 19 50 17M39 17Q27 17 18 10Q30 8 39 17"/>
+                <circle cx="99" cy="9" r="3"/><circle cx="88" cy="25" r="2"/>
+              </svg>
+            </>)}
+          </span>
+          <span class="gold">{second}</span>
+        </>}
+      </h1>
+      <div class="details">
+        <span>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 14q4 5 8 0m-7-5v1m6-1v1"/></svg>
+          {data.ageRange.replace('-', '–')}
+        </span>
+        <span>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></svg>
+          {data.readingTime}
+        </span>
+        <span>
+          <svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
+          {data.scenes.length} escenas
+        </span>
+      </div>
+      <a class="start" href={path}>
+        <svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>
+        Leer cuento
+        <svg viewBox="0 0 24 24" width="23" height="23"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
+    </div>
+    <a class="explore" href={`#chapters-${data.slug}`}>
+      <span>Explorar escenas</span>
+      <svg width="24" height="18" viewBox="0 0 24 18"><path d="m5 5 7 7 7-7"/></svg>
+    </a>
+  </section>
+
+  <section class="chapters" id={`chapters-${data.slug}`} aria-label="Escenas del cuento">
+    <h2>Escenas del cuento</h2>
+    <p>{data.summary}</p>
+    <ol>
+      {data.scenes.map((scene,i) => (
+        <li>
+          <a href={`${path}#${scene.id}`}>
+            <img src={publicAsset(scene.layers.far) ?? publicAsset(data.cover) ?? '/favicon.svg'} alt="" loading="lazy"/>
+            <span>{i+1}</span>{scene.label}
+          </a>
+        </li>
+      ))}
+    </ol>
+    <a href={`#${data.slug}`}>Volver a la portada</a>
+  </section>
+
+  {characters.length > 0 && <dialog class="friends" aria-label="Personajes del cuento">
+    <form method="dialog"><button aria-label="Cerrar">×</button></form>
+    <h2>Los personajes</h2>
+    <ul>{characters.map(({image,name,bio}) => (
+      <li><img src={image} alt="" loading="lazy"/><h3>{name}</h3><p>{bio}</p></li>
+    ))}</ul>
+  </dialog>}
+  {stories.length > 1 && <dialog class="library" aria-label="Biblioteca">
+    <form method="dialog"><button aria-label="Cerrar">×</button></form>
+    <h2>Biblioteca</h2>
+    {stories.map(({data: book}) => <a href={`#${book.slug}`}>{book.title}</a>)}
+  </dialog>}
+</story-card>
+
+<style>
+  @layer components {
+    story-card { display: block; color: #fff4d6; }
+    .hero {
+      min-height: max(100dvh, 38rem);
+      position: relative;
+      isolation: isolate;
+      background: #173226;
+      display: grid;
+      align-items: center;
+      padding-block: 6rem 5rem;
+    }
+    .art { position: absolute; inset: 0; z-index: -1; }
+    header, .actions, .brand, .details, .details span, .start, .connector {
+      display: flex;
+      align-items: center;
+    }
+    header {
+      position: absolute;
+      top: 0;
+      inset-inline: 0;
+      justify-content: space-between;
+      padding: clamp(1.4rem, 3.8dvh, 3rem) 4vw;
+    }
+    .brand {
+      gap: .8rem;
+      font: 900 clamp(1.2rem, 1.85vw, 2rem)/1 var(--font-display);
+      letter-spacing: -.012em;
+      text-shadow: 0 2px 6px #112316;
+      text-decoration: none;
+    }
+    .actions { gap: .75rem; }
+    .characters { padding-inline: 1.2rem; }
+    .characters svg { color: #ffdb7b; }
+    .copy {
+      width: 47%;
+      margin-left: 3%;
+      text-align: center;
+      text-shadow: 0 3px 9px #071f17ad;
+      container-type: inline-size;
+    }
+    h1 {
+      font-size: min(14.45cqi, 10.8dvh);
+      letter-spacing: -.009em;
+      line-height: .97;
+      text-wrap: balance;
+      text-shadow: 0 .045em 0 #7546196e, 0 .06em .16em #15180d99;
+    }
+    .connector {
+      justify-content: center;
+      gap: .38em;
+      font: italic bold .51em/.96 Georgia, serif;
+      letter-spacing: -.035em;
+      margin: .34em 0 .28em;
+      & svg { width: 2.3em; color: #f3cf6b; }
+      & svg:last-child { transform: scaleX(-1); }
+    }
+    .gold {
+      display: block;
+      max-width: 6em;
+      margin: auto;
+      font-size: 1.025em;
+      color: #ffda68;
+      background: linear-gradient(#ffeca3, #ffd55f 42%, #ffdf79 60%, #ffc44a);
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: none;
+      filter: drop-shadow(0 .042em 0 #90551d) drop-shadow(0 .045em .065em #1c1d0fbb);
+    }
+    .details {
+      justify-content: center;
+      gap: .9em;
+      font-size: clamp(.95rem, 2.85cqi, 1.32rem);
+      font-weight: 800;
+      margin: clamp(1.5rem, 3.9dvh, 3rem) auto clamp(1.3rem, 3.3dvh, 2.5rem);
+      & span { gap: .42em; }
+      & span + span::before {
+        content: '';
+        width: .24em;
+        height: .24em;
+        background: #ffe9a8;
+        border-radius: 50%;
+        margin-right: .48em;
+      }
+      & svg { color: #ffdc7b; width: 1.14em; height: 1.14em; }
+    }
+    .details svg, .start svg, .explore svg {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .start {
+      margin-inline: auto;
+      width: fit-content;
+      padding: .85em 1.55em;
+      gap: .66em;
+      border-radius: 99px;
+      background: linear-gradient(#ffe797,#ffca4f);
+      border: 2px solid #ffedab;
+      box-shadow: 0 5px #b57426, 0 10px 18px #10241670;
+      color: #2b2b13;
+      text-decoration: none;
+      text-shadow: none;
+      font: 900 clamp(1.22rem, 3.6cqi, 1.65rem)/1 var(--font-body);
+      & svg:last-child { margin-left: .4em; }
+    }
+    .explore {
+      display: grid;
+      justify-items: center;
+      gap: .15rem;
+      position: absolute;
+      bottom: max(1rem, 2.6dvh);
+      left: 50%;
+      transform: translateX(-50%);
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1rem;
+      text-shadow: 0 1px 4px #122419, 0 2px 8px #122419;
+      & svg { color: #ffdc7b; }
+    }
+    dialog, .chapters {
+      background: #fff6db;
+      color: #1f3e2e;
+      text-align: center;
+      & h2 { font-size: clamp(2rem, 4vw, 3.6rem); }
+      & p { font-weight: 600; }
+    }
+    dialog {
+      position: fixed;
+      width: min(92vw, 50rem);
+      max-height: 90dvh;
+      border: 0;
+      border-radius: 2rem;
+      padding: 2.6rem 1.5rem 2rem;
+      &::backdrop { background: #071e19c7; }
+      & form { position: absolute; right: .85rem; top: .85rem; }
+      & button {
+        background: #22442e; color: #fff6db; font-size: 1.6rem;
+        width: 42px; height: 42px; border: 0; border-radius: 50%; line-height: 1;
+      }
+      & a { display: block; padding: 1em; }
+      & ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem 1rem; margin-top: 2rem; }
+      & img { margin: auto auto .6rem; height: min(16dvh, 9rem); object-fit: contain; }
+      & p { font-size: 1rem; line-height: 1.35; margin-top: .3rem; }
+    }
+    .chapters {
+      padding: 5rem 5vw;
+      & p { max-width: 62ch; margin: 1.25rem auto 2.5rem; }
+      & ol {
+        display: grid;
+        max-width: 82rem;
+        margin: 0 auto 3rem;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+        gap: 2rem 1.4rem;
+        text-align: left;
+      }
+      & li a { display: block; text-decoration: none; position: relative; font-weight: 850; font-size: 1.1rem; }
+      & span { position: absolute; top: .75rem; left: .75rem; border-radius: 50%; background: #fff6db; width: 2rem; line-height: 2rem; text-align: center; }
+      & img { aspect-ratio: 16/9; object-fit: cover; width: 100%; border-radius: 1.1rem; margin-bottom: .6rem; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .start, .chapters li a { transition: transform .25s ease; &:hover { transform: translate3d(0,-4px,0); } }
+      .explore svg { animation: nudge 1.6s ease-in-out infinite alternate; }
+    }
+    @keyframes nudge { to { transform: translate3d(0,5px,0); } }
+    @media (max-aspect-ratio: 11/10) {
+      .hero { min-height: max(100dvh, 35rem); align-items: start; padding-top: max(5rem, 11dvh); }
+      .copy { width: 97%; margin: 0 auto; }
+      h1 { font-size: min(12cqi, 6.8dvh); }
+      .gold { max-width: none; font-size: .83em; }
+      .details { font-size: clamp(.86rem, 3.6vw, 1.2rem); margin: 2dvh auto; gap: .65em; }
+      .start { padding: .65em 1.4em; font-size: clamp(1.1rem, 2.5dvh, 1.45rem); }
+      .explore { font-size: .9rem; bottom: .4rem; gap: 0; }
+    }
+    @media (max-aspect-ratio: 3/5) and (min-height: 45rem) {
+      h1 { font-size: 14cqi; }
+      .gold { font-size: .7em; }
+    }
+    @media (min-aspect-ratio: 11/10) and (max-height: 38rem) {
+      .hero { min-height: max(100dvh, 22rem); padding-block: 4rem 2.5rem; }
+      header { padding-block: .5rem; }
+      h1 { font-size: min(14cqi, 10.5dvh); }
+      .details { font-size: clamp(.75rem, 3.4cqi, 1rem); gap: .52em; margin: 2.2dvh auto; }
+      .start { font-size: 1rem; padding: .45em 1.25em; }
+      .explore { bottom: .35rem; gap: 0; font-size: .82rem; }
+      .brand { font-size: 1rem; }
+      .brand img { width: 36px; }
+    }
+    @media (max-width: 44rem) {
+      header { padding: 1rem 3.5vw; }
+      .brand { font-size: 1.06rem; gap: .4rem; max-width: 10.5rem; }
+      .brand img { width: 34px; }
+      .actions { gap: .32rem; }
+      .characters { padding: 0; }
+      .characters span { display: none; }
+      dialog ul { grid-template-columns: 1fr 1fr; }
+      dialog h2 { font-size: 1.65rem; }
+    }
+  }
+</style>
+<script>
+  class StoryCard extends HTMLElement {
+    connectedCallback() {
+      this.querySelectorAll<HTMLButtonElement>('[data-dialog]').forEach(button => {
+        const dialog = this.querySelector<HTMLDialogElement>(`dialog.${button.dataset.dialog}`)!;
+        button.onclick = () => dialog.showModal();
+        dialog.onclick = (event) => {
+          if (event.target instanceof HTMLAnchorElement || event.target === dialog) dialog.close();
+        };
+      });
+    }
+  }
+  customElements.define('story-card', StoryCard);
+</script>

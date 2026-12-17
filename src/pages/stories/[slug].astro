@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../shared/layouts/BaseLayout.astro';
+import { parseStoryMarkdownScenes } from '../../shared/utils/markdown-scenes';
+import StoryBook from '../../features/story-reader/StoryBook.astro';
+
+export async function getStaticPaths() {
+  const stories = await getCollection('stories');
+  return stories.map((story) => ({
+    params: { slug: story.data.slug },
+    props: { story },
+  }));
+}
+
+const { story } = Astro.props;
+const sceneParagraphs = parseStoryMarkdownScenes(story.body ?? '');
+---
+
+<BaseLayout
+  title={`${story.data.title} | Cuentos en Diorama`}
+  description={story.data.summary}
+  bodyClass="reader-view"
+>
+  <StoryBook story={story} sceneParagraphs={sceneParagraphs} />
+</BaseLayout>

@@ -1,0 +1,145 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { SceneNarrationMap } from '../../shared/utils/markdown-scenes';
+import { publicAsset } from '../../shared/utils/public-asset';
+import ReadingTools from '../../shared/ReadingTools.astro';
+import StoryAudio from './StoryAudio.astro';
+import StoryNav from './StoryNav.astro';
+import StoryScene from './StoryScene.astro';
+
+interface Props {
+  story: CollectionEntry<'stories'>;
+  sceneParagraphs: SceneNarrationMap;
+}
+
+const { story: {data}, sceneParagraphs } = Astro.props;
+const pageTurn = publicAsset(data.pageTurnSfx);
+const hasAudio = pageTurn || data.scenes.some(s => publicAsset(s.highlightSfx));
+---
+<story-book data-time-of-day={data.scenes[0].timeOfDay}>
+  <header>
+    <a href="/" class="tool back" aria-label="Volver a la biblioteca">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M20 12H4m7-7-7 7 7 7"/>
+      </svg>
+      <span>Biblioteca</span>
+    </a>
+    <h1 style={`view-transition-name: story-title-${data.slug}`}>{data.title}</h1>
+    <div class="actions">
+      {hasAudio && <StoryAudio pageTurnSfx={pageTurn} storySlug={data.slug}/>}
+      <ReadingTools/>
+    </div>
+  </header>
+  <main>
+    {data.scenes.map((scene,index) =>
+      <StoryScene data={data} index={index} paragraphsHtml={sceneParagraphs.get(scene.id) ?? []}/>)}
+  </main>
+  <StoryNav scenes={data.scenes}/>
+</story-book>
+
+<style>
+  @layer components {
+    story-book { display: block; background: #14291e; }
+    header {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: clamp(.5rem, 2.5dvh, 2rem) 3vw 2.3rem;
+      background: linear-gradient(#0c201fd9, transparent);
+      pointer-events: none;
+    }
+    .actions, .back { pointer-events: auto; }
+    .actions { display: flex; gap: .6rem; }
+    .back { padding-inline: 1.1rem; }
+    h1 { color: #fff4d6; font-size: clamp(1rem, 1.6vw, 1.6rem); text-shadow: 0 2px 5px #082316; text-align: center; }
+    @media (max-width: 42rem) {
+      .back { padding-inline: .5rem; }
+      .back span { display: none; }
+      header { gap: .5rem; padding-top: .75rem; }
+      h1 { font-size: .97rem; }
+      .actions { gap: .25rem; }
+    }
+    @media (max-width: 34rem) {
+      header:has(story-audio) h1 { display: none; }
+    }
+    @media (max-height: 38rem) {
+      header { padding: .5rem .65rem 1.2rem; }
+      h1 { position: absolute; clip-path: inset(50%); }
+      .back { padding: 0; }
+      .back span { display: none; }
+    }
+  }
+</style>
+
+<script>
+  import { clamp, prefersReducedMotion } from '../parallax-engine/parallax-math';
+
+  class StoryBook extends HTMLElement {
+    private scenes: HTMLElement[] = [];
+    private index = -1;
+    private observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) this.activate(Number((entry.target as HTMLElement).dataset.sceneIndex));
+      }
+    }, {rootMargin: '-49% 0px -49% 0px'});
+
+    connectedCallback() {
+      this.scenes = Array.from(this.querySelectorAll('story-scene'));
+      this.scenes.forEach(scene => this.observer.observe(scene));
+      this.addEventListener('story:navigate', this.navigate);
+      window.addEventListener('keydown', this.keyboard);
+      const progress = new URLSearchParams(location.search).get('p');
+      if (progress !== null && Number.isFinite(+progress)) {
+        requestAnimationFrame(() => window.scrollTo({
+          top: (document.documentElement.scrollHeight - innerHeight) * clamp(+progress, 0, 1),
+          behavior: 'instant',
+        }));
+      }
+    }
+
+    disconnectedCallback() {
+      this.observer.disconnect();
+      this.removeEventListener('story:navigate', this.navigate);
+      window.removeEventListener('keydown', this.keyboard);
+    }
+
+    private activate(index: number) {
+      if (index === this.index) return;
+      const isInitial = this.index === -1;
+      this.index = index;
+      const { timeOfDay, highlightSfx } = this.scenes[index].dataset;
+      this.dataset.timeOfDay = timeOfDay;
+      document.dispatchEvent(new CustomEvent('story:scene-change', {
+        detail: {activeIndex: index, total: this.scenes.length, timeOfDay, highlightSfx, isInitial},
+      }));
+    }
+
+    private go(index: number) {
+      const scene = this.scenes[clamp(index, 0, this.scenes.length - 1)];
+      const animate = Math.abs(index - this.index) === 1 && !prefersReducedMotion();
+      scene.scrollIntoView({behavior: animate ? 'smooth' : 'instant'});
+    }
+
+    private navigate = (event: Event) => {
+      const {direction, index} = (event as CustomEvent).detail;
+      this.go(index ?? this.index + (direction === 'next' ? 1 : -1));
+    };
+
+    private keyboard = (event: KeyboardEvent) => {
+      if (event.target instanceof HTMLInputElement || event.altKey || event.ctrlKey || event.metaKey) return;
+      const targets: Record<string, number> = {
+        ArrowLeft: this.index - 1, ArrowRight: this.index + 1, Home: 0, End: this.scenes.length - 1,
+      };
+      if (event.key in targets) {
+        event.preventDefault();
+        this.go(targets[event.key]);
+      }
+    };
+  }
+
+  customElements.define('story-book', StoryBook);
+</script>

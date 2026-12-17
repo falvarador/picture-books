@@ -1,0 +1,64 @@
+<reading-tools>
+  <button class="tool pause" aria-label="Pausar animaciones" title="Pausar animaciones">
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+      <path class="playing" d="M5 4h5v16H5zm9 0h5v16h-5z"/>
+      <path class="paused" d="M6 3l15 9-15 9z"/>
+    </svg>
+  </button>
+  <button class="tool expand" aria-label="Pantalla completa" title="Pantalla completa" hidden>
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true">
+      <path class="enter" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
+      <path class="exit" d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/>
+    </svg>
+  </button>
+</reading-tools>
+
+<style>
+  @layer components {
+    reading-tools { display: flex; gap: inherit; }
+    :global(html:not([data-paused])) .paused,
+    :global(html[data-paused]) .playing,
+    :global(html:not(:fullscreen)) .exit,
+    :global(html:fullscreen) .enter { display: none; }
+    @media (prefers-reduced-motion: reduce) { .pause { display: none; } }
+  }
+</style>
+
+<script>
+  class ReadingTools extends HTMLElement {
+    connectedCallback() {
+      const root = document.documentElement;
+      const toggle = this.querySelector<HTMLButtonElement>('.pause')!;
+      const expand = this.querySelector<HTMLButtonElement>('.expand')!;
+      const label = (button: HTMLButtonElement, text: string) => {
+        button.title = text;
+        button.setAttribute('aria-label', text);
+      };
+      const sync = () => {
+        label(toggle, root.hasAttribute('data-paused') ? 'Reanudar animaciones' : 'Pausar animaciones');
+        document.dispatchEvent(new Event('story:motion'));
+      };
+      try {
+        root.toggleAttribute('data-paused', sessionStorage.getItem('paused') === 'true');
+      } catch {}
+      if (new URLSearchParams(location.search).get('reducedMotion') === '1') {
+        root.toggleAttribute('data-paused', true);
+      }
+      sync();
+      toggle.onclick = () => {
+        const paused = root.toggleAttribute('data-paused');
+        sync();
+        try { sessionStorage.setItem('paused', String(paused)); } catch {}
+      };
+      expand.hidden = !document.fullscreenEnabled;
+      expand.onclick = async () => {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await root.requestFullscreen();
+      };
+      document.addEventListener('fullscreenchange', () => {
+        label(expand, document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa');
+      });
+    }
+  }
+  customElements.define('reading-tools', ReadingTools);
+</script>

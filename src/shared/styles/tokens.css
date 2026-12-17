@@ -1,0 +1,250 @@
+@property --scene-sky-top {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.78 0.065 198);
+}
+
+@property --scene-sky-mid {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.87 0.055 146);
+}
+
+@property --scene-sky-bottom {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.94 0.065 102);
+}
+
+@property --scene-far-hill {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.6 0.065 154);
+}
+
+@property --scene-mid-foliage {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.46 0.09 138);
+}
+
+@property --scene-bark {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.35 0.052 56);
+}
+
+@property --scene-fg-foliage {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.26 0.065 144);
+}
+
+@property --scene-ambient-tint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.91 0.11 94 / 0.2);
+}
+
+@property --scene-vignette {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.25 0.045 145 / 0.36);
+}
+
+@property --scene-card-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.975 0.015 95 / 0.91);
+}
+
+@property --scene-card-border {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.74 0.065 132 / 0.55);
+}
+
+@property --scene-text-primary {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.22 0.032 140);
+}
+
+@property --scene-text-muted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.39 0.04 138);
+}
+
+@property --scene-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.48 0.11 138);
+}
+
+@property --scene-particle-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.95 0.14 92);
+}
+
+@property --scene-particle-glow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.88 0.15 88 / 0.5);
+}
+
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+
+    /* Typography */
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-body: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+    /* Scale: display hero + strict 3-size body hierarchy */
+    --text-display: clamp(2.5rem, min(7.5vw, 11dvh), 6.2rem);
+    --text-heading: clamp(1.35rem, 2.2vw, 1.85rem);
+    --text-body: clamp(1.0625rem, 1.35vw, 1.25rem);
+    --text-sm: clamp(0.875rem, 1vw, 0.95rem);
+
+    /* Spacing & Radii */
+    --space-xs: clamp(0.375rem, 0.7vw, 0.5rem);
+    --space-sm: clamp(0.75rem, 1.2vw, 1rem);
+    --space-md: clamp(1.25rem, 2.2vw, 1.75rem);
+    --space-lg: clamp(2rem, 4vw, 3.25rem);
+    --space-xl: clamp(3rem, 6vw, 5.5rem);
+
+    --radius-sm: 0.625rem;
+    --radius-md: 1.125rem;
+    --radius-lg: 1.625rem;
+    --radius-pill: 999px;
+
+    /* Motion */
+    --ease-out-silk: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-fast: 180ms;
+    --duration-theme: 900ms;
+
+    /* Catalog & Reader Light/Dark Tokens */
+    --surface-page: light-dark(oklch(0.965 0.018 92), oklch(0.18 0.024 148));
+    --surface-elevated: light-dark(oklch(0.985 0.012 90), oklch(0.23 0.028 148));
+    --surface-tinted: light-dark(oklch(0.935 0.026 98), oklch(0.26 0.032 146));
+    --ink-primary: light-dark(oklch(0.24 0.032 62), oklch(0.95 0.018 92));
+    --ink-muted: light-dark(oklch(0.42 0.032 72), oklch(0.79 0.024 108));
+    --border-subtle: light-dark(oklch(0.84 0.03 95), oklch(0.34 0.03 145));
+    --accent-gold: light-dark(oklch(0.62 0.14 78), oklch(0.82 0.14 84));
+    --accent-moss: light-dark(oklch(0.45 0.085 142), oklch(0.7 0.095 138));
+    --focus-ring: light-dark(oklch(0.48 0.13 142), oklch(0.84 0.14 86));
+
+    /* Default Scene Atmosphere (day) */
+    --scene-sky-top: oklch(0.78 0.065 198);
+    --scene-sky-mid: oklch(0.87 0.055 146);
+    --scene-sky-bottom: oklch(0.94 0.065 102);
+    --scene-far-hill: oklch(0.6 0.065 154);
+    --scene-mid-foliage: oklch(0.46 0.09 138);
+    --scene-bark: oklch(0.35 0.052 56);
+    --scene-fg-foliage: oklch(0.26 0.065 144);
+    --scene-ambient-tint: oklch(0.91 0.11 94 / 0.2);
+    --scene-vignette: oklch(0.25 0.045 145 / 0.36);
+    --scene-card-bg: oklch(0.975 0.015 95 / 0.91);
+    --scene-card-border: oklch(0.74 0.065 132 / 0.55);
+    --scene-text-primary: oklch(0.22 0.032 140);
+    --scene-text-muted: oklch(0.39 0.04 138);
+    --scene-accent: oklch(0.48 0.11 138);
+    --scene-particle-color: oklch(0.95 0.14 92);
+    --scene-particle-glow: oklch(0.88 0.15 88 / 0.5);
+  }
+
+  [data-time-of-day='dawn'] {
+    --scene-sky-top: oklch(0.68 0.09 42);
+    --scene-sky-mid: oklch(0.84 0.11 68);
+    --scene-sky-bottom: oklch(0.93 0.08 88);
+    --scene-far-hill: oklch(0.56 0.065 135);
+    --scene-mid-foliage: oklch(0.44 0.075 138);
+    --scene-bark: oklch(0.36 0.055 55);
+    --scene-fg-foliage: oklch(0.28 0.06 142);
+    --scene-ambient-tint: oklch(0.86 0.12 72 / 0.22);
+    --scene-vignette: oklch(0.34 0.06 48 / 0.34);
+    --scene-card-bg: oklch(0.97 0.02 82 / 0.91);
+    --scene-card-border: oklch(0.76 0.09 70 / 0.55);
+    --scene-text-primary: oklch(0.23 0.038 48);
+    --scene-text-muted: oklch(0.4 0.04 52);
+    --scene-accent: oklch(0.56 0.15 56);
+    --scene-particle-color: oklch(0.94 0.13 84);
+    --scene-particle-glow: oklch(0.86 0.16 74 / 0.55);
+  }
+
+  [data-time-of-day='day'] {
+    --scene-sky-top: oklch(0.78 0.065 198);
+    --scene-sky-mid: oklch(0.87 0.055 146);
+    --scene-sky-bottom: oklch(0.94 0.065 102);
+    --scene-far-hill: oklch(0.6 0.065 154);
+    --scene-mid-foliage: oklch(0.46 0.09 138);
+    --scene-bark: oklch(0.35 0.052 56);
+    --scene-fg-foliage: oklch(0.26 0.065 144);
+    --scene-ambient-tint: oklch(0.91 0.11 94 / 0.2);
+    --scene-vignette: oklch(0.25 0.045 145 / 0.36);
+    --scene-card-bg: oklch(0.975 0.015 95 / 0.91);
+    --scene-card-border: oklch(0.74 0.065 132 / 0.55);
+    --scene-text-primary: oklch(0.22 0.032 140);
+    --scene-text-muted: oklch(0.39 0.04 138);
+    --scene-accent: oklch(0.46 0.11 138);
+    --scene-particle-color: oklch(0.95 0.14 92);
+    --scene-particle-glow: oklch(0.88 0.15 88 / 0.5);
+  }
+
+  [data-time-of-day='dusk'] {
+    --scene-sky-top: oklch(0.36 0.085 288);
+    --scene-sky-mid: oklch(0.58 0.12 36);
+    --scene-sky-bottom: oklch(0.8 0.14 76);
+    --scene-far-hill: oklch(0.38 0.06 292);
+    --scene-mid-foliage: oklch(0.32 0.058 148);
+    --scene-bark: oklch(0.28 0.048 44);
+    --scene-fg-foliage: oklch(0.2 0.042 292);
+    --scene-ambient-tint: oklch(0.74 0.16 68 / 0.26);
+    --scene-vignette: oklch(0.2 0.065 292 / 0.48);
+    --scene-card-bg: oklch(0.22 0.04 295 / 0.88);
+    --scene-card-border: oklch(0.78 0.13 78 / 0.5);
+    --scene-text-primary: oklch(0.96 0.02 86);
+    --scene-text-muted: oklch(0.84 0.045 80);
+    --scene-accent: oklch(0.84 0.15 82);
+    --scene-particle-color: oklch(0.94 0.16 84);
+    --scene-particle-glow: oklch(0.84 0.18 76 / 0.7);
+  }
+
+  [data-time-of-day='night'] {
+    --scene-sky-top: oklch(0.18 0.055 262);
+    --scene-sky-mid: oklch(0.25 0.065 254);
+    --scene-sky-bottom: oklch(0.34 0.055 228);
+    --scene-far-hill: oklch(0.24 0.045 246);
+    --scene-mid-foliage: oklch(0.21 0.042 184);
+    --scene-bark: oklch(0.2 0.028 245);
+    --scene-fg-foliage: oklch(0.14 0.032 252);
+    --scene-ambient-tint: oklch(0.72 0.1 235 / 0.16);
+    --scene-vignette: oklch(0.11 0.04 265 / 0.56);
+    --scene-card-bg: oklch(0.17 0.038 258 / 0.9);
+    --scene-card-border: oklch(0.74 0.12 86 / 0.42);
+    --scene-text-primary: oklch(0.96 0.015 92);
+    --scene-text-muted: oklch(0.82 0.03 235);
+    --scene-accent: oklch(0.86 0.15 88);
+    --scene-particle-color: oklch(0.94 0.17 94);
+    --scene-particle-glow: oklch(0.86 0.19 90 / 0.8);
+  }
+
+  @media (forced-colors: active) {
+    :root,
+    [data-time-of-day] {
+      --surface-page: Canvas;
+      --surface-elevated: Canvas;
+      --ink-primary: CanvasText;
+      --ink-muted: GrayText;
+      --border-subtle: ButtonBorder;
+      --focus-ring: Highlight;
+      --scene-card-bg: Canvas;
+      --scene-card-border: ButtonBorder;
+      --scene-text-primary: CanvasText;
+      --scene-text-muted: GrayText;
+      --scene-accent: Highlight;
+    }
+  }
+}
