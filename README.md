@@ -1,46 +1,126 @@
-# Astro Starter Kit: Basics
+# Interactive Diorama Storybooks
 
-```sh
-npm create astro@latest -- --template basics
-```
+A multi-story collection of interactive web-based children's storybooks designed as **2.5D Diorama Books**. Instead of static eBooks or heavy video sequences, scrolling turns the pages while independent illustrated layers shift with depth, atmosphere changes dynamically with the time of day, and subtle sound effects complement live read-aloud storytelling.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+**First Volume:** *Pie Pequeño y el Gran Árbol Dorado* (*Littlefoot and the Great Golden Tree*)
 
-## 🚀 Project Structure
+---
 
-Inside of your Astro project, you'll see the following folders and files:
+## Key Features
+
+- **2.5D Layered Diorama Engine:** Each `100dvh` scene uses 4 depth planes (`data-depth`: `0.15`, `0.45`, `0.80`, `1.25`) with calibrated sticky scroll choreography and smooth pointer/mouse micro-parallax.
+- **Dynamic Time-of-Day Atmosphere:** Scenes transition smoothly between `dawn`, `day`, `dusk`, and `night` using reactive `oklch()` CSS custom properties for sky gradients, ambient light, card surfaces, and particle glow.
+- **Voice-First Subtle Audio (Lyria 4):** Optional Web Audio API controller (`<story-audio>`) muted by default, wired for soft page-turn cues (`page-turn.mp3`) and brief per-scene accents (`scene-XX-cue.mp3`) kept at low gain so they never overpower a human narrator.
+- **Multi-Story Markdown Collection:** Stories live as typed Markdown entries in Astro Content Collections, making it easy to add new volumes without touching reader code.
+- **Native View Transitions API:** Seamless transitions from the storybook shelf (`/`) to each story reader (`/stories/[slug]`), with graceful degradation and `prefers-reduced-motion` support.
+- **Zero External CSS/JS Libraries:** Built entirely with native modern browser standards—no Tailwind, no SPA frameworks, no Shadow DOM, and no third-party animation packages.
+
+---
+
+## Tech Stack & Architecture
+
+- **Framework:** [Astro](https://astro.build/) (`output: 'static'` SSG)
+- **Architecture:** **Vertical Slice Architecture (VSA)** with co-located HTML, `<style>`, and `<script>` inside `.astro` files
+- **Components:** **Light DOM Web Components** (`<story-book>`, `<story-scene>`, `<story-audio>`, `<story-nav>`)
+- **CSS:** Vanilla CSS with `@layer`, CSS Nesting, `@container`, `oklch()`, `light-dark()`, `clamp()`, `dvh`, and `animation-timeline: view()` (progressive enhancement)
+- **JavaScript:** Native ES Modules (`IntersectionObserver`, `requestAnimationFrame`, Pointer Events, Web Audio API, View Transitions API)
+- **Language Policy:** All code, identifiers, file paths, and technical comments are in English. Story narration content is preserved in its original language inside Markdown.
+
+### Directory Structure
 
 ```text
-/
+├── .github/
+│   └── copilot-instructions.md      # GitHub Copilot context & rules
+├── AGENTS.md                        # OpenAI Codex / agentic context
+├── agent.md                         # Antigravity architecture specification
+├── docs/
+│   ├── prompts-nano-banana-layers.md # Scene-by-scene 4-layer image prompts
+│   └── prompts-lyria-4-audio.md     # Subtle page-turn & cue audio prompts
 ├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+│   └── assets/
+│       └── pie-pequeno/
+│           ├── audio/               # page-turn.mp3 & scene-XX-cue.mp3
+│           └── scene-01/            # layer-0.webp ... layer-3.webp
+└── src/
+    ├── content/
+    │   ├── config.ts                # Typed Content Collection schema
+    │   └── stories/
+    │       └── pie-pequeno.md       # Story metadata & narration scenes
+    ├── features/
+    │   ├── catalog/                 # Storybook shelf (/) slice
+    │   ├── parallax-engine/         # Scroll choreography & pointer tilt
+    │   └── story-reader/            # Diorama reader, theming & audio
+    ├── pages/
+    │   ├── index.astro              # Catalog route
+    │   └── stories/[slug].astro     # Dynamic static story route
+    └── shared/                      # Global @layer tokens & base layout
+
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+---
 
-## 🧞 Commands
+## Getting Started
 
-All commands are run from the root of the project, from a terminal:
+```bash
+# Install dependencies
+npm install
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+# Start the local development server
+npm run dev
 
-## 👀 Want to learn more?
+# Build static SSG output
+npm run build
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+# Preview the production build locally
+npm run preview
+
+```
+
+---
+
+## Adding a New Story
+
+1. **Create the Markdown file** in `src/content/stories/<slug>.md` following the schema in `src/content/config.ts`:
+* Define `title`, `slug`, `summary`, `ageRange`, `readingTime`, `cover`, `accentColor`, `pageTurnSfx`, and `scenes[]`.
+* Set `timeOfDay` (`dawn` | `day` | `dusk` | `night`) and `highlightSfx` for each scene.
+
+
+2. **Add the illustrated layers** under `public/assets/<slug>/scene-XX/`:
+* `layer-0.webp` — Distant background (opaque, ~15% oversized)
+* `layer-1.webp` — Mid-ground environment (transparent WebP)
+* `layer-2.webp` — Characters and action (transparent WebP)
+* `layer-3.webp` — Foreground framing & particles (transparent WebP)
+
+
+3. **Add optional Lyria 4 audio cues** under `public/assets/<slug>/audio/`:
+* `page-turn.mp3`
+* `scene-XX-cue.mp3`
+*(Missing audio files degrade silently without breaking the reader.)*
+
+
+4. Run `npm run build` — the new story appears automatically on the catalog shelf (`/`).
+
+---
+
+## Asset Pipeline Helpers
+
+* **Visual Layers:** Prompts for Google AI Studio / Nano Banana are documented in `docs/prompts-nano-banana-layers.md`. Layers 1–3 are generated on pure solid white (`#FFFFFF`) for clean background removal and WebP conversion.
+* **Audio Cues:** Prompts for Lyria 4 are documented in `docs/prompts-lyria-4-audio.md`. All cues are designed to be soft, brief, and unobtrusive under a live human narrator's voice.
+
+---
+
+## AI Context Files
+
+This repository includes persistent architecture guidelines to keep AI-assisted development consistent across tools:
+
+* `.github/copilot-instructions.md` — GitHub Copilot
+* `AGENTS.md` — OpenAI Codex & compatible agents
+* `agent.md` — Antigravity rules & specification
+
+---
+
+## Accessibility & Performance
+
+* Respects `prefers-reduced-motion: reduce` by degrading parallax/view transitions to clean page changes.
+* Animates only GPU-composited properties (`transform`, `opacity`).
+* Supports keyboard navigation (`←` / `→`) and touch-friendly controls for tablet and mobile read-aloud sessions.
