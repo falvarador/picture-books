@@ -146,7 +146,7 @@
     --scene-fg-foliage: oklch(0.26 0.065 144);
     --scene-ambient-tint: oklch(0.91 0.11 94 / 0.2);
     --scene-vignette: oklch(0.25 0.045 145 / 0.36);
-    --scene-card-bg: oklch(0.975 0.015 95 / 0.91);
+    --scene-card-bg: oklch(0.975 0.015 95 / 0.94);
     --scene-card-border: oklch(0.74 0.065 132 / 0.55);
     --scene-text-primary: oklch(0.22 0.032 140);
     --scene-text-muted: oklch(0.39 0.04 138);
@@ -165,7 +165,7 @@
     --scene-fg-foliage: oklch(0.28 0.06 142);
     --scene-ambient-tint: oklch(0.86 0.12 72 / 0.22);
     --scene-vignette: oklch(0.34 0.06 48 / 0.34);
-    --scene-card-bg: oklch(0.97 0.02 82 / 0.91);
+    --scene-card-bg: oklch(0.97 0.02 82 / 0.94);
     --scene-card-border: oklch(0.76 0.09 70 / 0.55);
     --scene-text-primary: oklch(0.23 0.038 48);
     --scene-text-muted: oklch(0.4 0.04 52);
@@ -184,7 +184,7 @@
     --scene-fg-foliage: oklch(0.26 0.065 144);
     --scene-ambient-tint: oklch(0.91 0.11 94 / 0.2);
     --scene-vignette: oklch(0.25 0.045 145 / 0.36);
-    --scene-card-bg: oklch(0.975 0.015 95 / 0.91);
+    --scene-card-bg: oklch(0.975 0.015 95 / 0.94);
     --scene-card-border: oklch(0.74 0.065 132 / 0.55);
     --scene-text-primary: oklch(0.22 0.032 140);
     --scene-text-muted: oklch(0.39 0.04 138);

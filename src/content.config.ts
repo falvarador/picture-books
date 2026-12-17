@@ -18,6 +18,9 @@ const sceneSchema = z.object({
   scrubSpeed: z.number().min(0.5).max(2).default(1),
   lightDirection: z.enum(['left', 'right', 'top', 'center']).default('right'),
   copyAlign: z.enum(['left', 'right', 'center']).default('left'),
+  transition: z
+    .enum(['parting-foliage', 'trunk-wipe', 'golden-reveal', 'sky-pan'])
+    .default('sky-pan'),
   portraitFocus: z.number().min(0).max(100).optional(),
   placeholderMotif: z.string(),
   highlightSfx: z.string().optional(),

@@ -202,3 +202,23 @@ Attach the **`characters`** turnaround sheet whenever generating **Layer 2** (ch
   Using the `characters` turnaround sheet and `style` reference image, depict Pie Pequeño, Cera, Petrie, Pato, and Espora huddled close together smiling at each other in warm moonlight, with gentle Sabio watching peacefully nearby. Isolated on a pure solid flat `#FFFFFF` background.
 - **Layer 3 (Foreground Frame · `#FFFFFF` Background):**
   Using the `style` reference image, paint soft night-meadow grasses, dark overarching canopy leaves, and luminous firefly dots around the outer corners. Isolated on a pure solid flat `#FFFFFF` background.
+
+---
+
+## Audit Addendum: `4K` Background-Only Upgrades (for `Diorama.astro` + `cast/*.webp` Architecture)
+
+Because `Diorama.astro` composites animated character sprites (`public/assets/pie-pequeno/cast/*.webp`) dynamically on Layer 2, **do not draw dinosaurs inside `layer-0.webp`**. Use these `4K` (`--background opaque`, `16:9`) background-only prompts with Nano Banana 3 (`layer_pipeline.mjs`) to upgrade the current `971x526` plates (`scene-01`, `scene-02`, `scene-04`..`scene-09`, `scene-11`) and the color-graded `scene-10` / `scene-12` plates:
+
+- **Shared Style Anchor:** `16:9 children's picture-book watercolor and gouache environment with delicate dark-sepia ink outlines, mossy ancient forest textures, and textured cotton paper grain. Zero dinosaurs or animals in the scene — leave open grassy/rocky foreground stage for animated character sprites.`
+- **`scene-01/layer-0.webp` (Dawn Valley River):** Open golden sunrise sky in the upper-left, gentle winding turquoise creek on the right, mossy sunlit meadow bank in the lower center-right.
+- **`scene-02/layer-0.webp` (Dawn Glade):** Calm sunlit forest glade framed by soft ancient oaks, open luminous dawn sky in the upper-center, clean mossy floor across the lower third.
+- **`scene-04/layer-0.webp` (Day Rushing Stream):** Deep forest creek with crisp white watercolor foam ripples across the lower center-left, shaded mossy bank on the left, calm pale misty canopy in the upper-left.
+- **`scene-05/layer-0.webp` (Day Stone Bridge):** Same woodland stream now bridged by large flat stepping-stone boulders across the center water, sunlit dappled forest mist on the upper-right.
+- **`scene-06/layer-0.webp` (Day Fallen Branches):** Narrow sunlit woodland trail partially blocked on the right by huge fallen mossy tree limbs with a newly opened gap in the center.
+- **`scene-07/layer-0.webp` (Day Leaf Path):** Narrow muddy cliffside ledge overlooking a misty green ravine, paved across the foreground with a neat stepping trail of giant broad green leaves.
+- **`scene-08/layer-0.webp` (Dusk Steep Hill & Wind):** Dramatic amber-and-violet twilight sky with wind-swept autumn grass along a steep rocky slope rising on the left.
+- **`scene-09/layer-0.webp` (Dusk Cliffside Climb):** Steep rocky hillside glowing under warm sunset rim light with a prominent sunlit summit boulder on the upper-right cliff edge.
+- **`scene-10/layer-0.webp` (Dusk Gran Árbol Dorado):** Breathtaking hilltop clearing at golden twilight with the glowing **Gran Árbol Dorado** slightly right of center, shimmering golden leaves and warm floating pollen motes, open mossy clearing in front for the five friends.
+- **`scene-11/layer-0.webp` (Night Moonlit Return):** Peaceful deep-indigo starry night over Valle Verde, silver crescent moon reflected on the river, gentle golden fireflies drifting over the grassy bank.
+- **`scene-12/layer-0.webp` (Night Starry Finale):** Cozy moonlit clearing in Valle Verde bathed in warm firefly glow and soft indigo starlight, open central meadow for the huddled friends.
+

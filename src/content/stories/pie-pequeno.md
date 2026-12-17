@@ -50,6 +50,7 @@ scenes:
     scrubSpeed: 1
     lightDirection: "right"
     copyAlign: "left"
+    transition: "parting-foliage"
     placeholderMotif: "valley-river"
     highlightSfx: "/assets/pie-pequeno/audio/scene-01-cue.mp3"
     highlightLabel: "Río al amanecer"
@@ -62,13 +63,14 @@ scenes:
         - { character: flyer, x: 16, y: 38, height: 23 }
         - { character: stegosaurus, x: 45, y: 94, height: 28, flip: true }
         - { character: duckbill, x: 18, y: 91, height: 32, flip: true, action: hop }
-      foreground: /assets/pie-pequeno/cover/layer-3.webp
+      foreground: /assets/pie-pequeno/cover/layer-3-dawn.webp
   - id: "scene-02"
     label: "El consejo de Sabio"
     timeOfDay: "dawn"
     scrubSpeed: 0.95
     lightDirection: "center"
     copyAlign: "left"
+    transition: "sky-pan"
     placeholderMotif: "sabio-counsel"
     highlightSfx: "/assets/pie-pequeno/audio/scene-02-cue.mp3"
     highlightLabel: "Consejo de Sabio"
@@ -79,13 +81,14 @@ scenes:
         - { character: elder, x: 68, y: 83, height: 78 }
         - { character: longneck, x: 28, y: 91, height: 51, flip: true }
         - { character: duckbill, x: 46, y: 96, height: 25, flip: true }
-      foreground: /assets/pie-pequeno/cover/layer-3.webp
+      foreground: /assets/pie-pequeno/cover/layer-3-dawn.webp
   - id: "scene-03"
     label: "Rumbo al bosque frondoso"
     timeOfDay: "day"
     scrubSpeed: 1.05
     lightDirection: "right"
     copyAlign: "left"
+    transition: "trunk-wipe"
     placeholderMotif: "sunlit-forest"
     highlightSfx: "/assets/pie-pequeno/audio/scene-03-cue.mp3"
     highlightLabel: "Brisa del bosque"
@@ -105,6 +108,7 @@ scenes:
     scrubSpeed: 1.1
     lightDirection: "left"
     copyAlign: "left"
+    transition: "trunk-wipe"
     placeholderMotif: "rushing-stream"
     highlightSfx: "/assets/pie-pequeno/audio/scene-04-cue.mp3"
     highlightLabel: "Arroyo rápido"
@@ -122,6 +126,7 @@ scenes:
     scrubSpeed: 1
     lightDirection: "right"
     copyAlign: "right"
+    transition: "trunk-wipe"
     placeholderMotif: "stone-bridge"
     highlightSfx: "/assets/pie-pequeno/audio/scene-05-cue.mp3"
     highlightLabel: "Puente de piedras"
@@ -139,6 +144,7 @@ scenes:
     scrubSpeed: 1.15
     lightDirection: "top"
     copyAlign: "right"
+    transition: "trunk-wipe"
     placeholderMotif: "fallen-branches"
     highlightSfx: "/assets/pie-pequeno/audio/scene-06-cue.mp3"
     highlightLabel: "Ramas en el sendero"
@@ -155,6 +161,7 @@ scenes:
     scrubSpeed: 1
     lightDirection: "left"
     copyAlign: "right"
+    transition: "trunk-wipe"
     placeholderMotif: "leaf-path"
     highlightSfx: "/assets/pie-pequeno/audio/scene-07-cue.mp3"
     highlightLabel: "Sendero de hojas"
@@ -172,6 +179,7 @@ scenes:
     scrubSpeed: 1.1
     lightDirection: "left"
     copyAlign: "right"
+    transition: "sky-pan"
     placeholderMotif: "steep-hill-wind"
     highlightSfx: "/assets/pie-pequeno/audio/scene-08-cue.mp3"
     highlightLabel: "Viento en la colina"
@@ -183,13 +191,14 @@ scenes:
         - { character: flyer, x: 77, y: 38, height: 30, action: gust }
         - { character: triceratops, x: 74, y: 94, height: 34 }
         - { character: duckbill, x: 17, y: 95, height: 24, flip: true }
-      foreground: /assets/pie-pequeno/cover/layer-3.webp
+      foreground: /assets/pie-pequeno/cover/layer-3-dusk.webp
   - id: "scene-09"
     label: "La cadena de amistad"
     timeOfDay: "dusk"
     scrubSpeed: 1.05
     lightDirection: "right"
     copyAlign: "left"
+    transition: "trunk-wipe"
     placeholderMotif: "friendship-chain"
     highlightSfx: "/assets/pie-pequeno/audio/scene-09-cue.mp3"
     highlightLabel: "Cadena de amigos"
@@ -202,19 +211,20 @@ scenes:
         - { character: duckbill, x: 36, y: 85, height: 28, flip: true }
         - { character: stegosaurus, x: 19, y: 94, height: 26, flip: true, action: hop }
         - { character: flyer, x: 25, y: 53, height: 21 }
-      foreground: /assets/pie-pequeno/cover/layer-3.webp
+      foreground: /assets/pie-pequeno/cover/layer-3-dusk.webp
   - id: "scene-10"
     label: "El Gran Árbol Dorado"
     timeOfDay: "dusk"
     scrubSpeed: 0.9
     lightDirection: "center"
     copyAlign: "left"
+    transition: "golden-reveal"
     portraitFocus: 86
     placeholderMotif: "golden-tree"
     highlightSfx: "/assets/pie-pequeno/audio/scene-10-cue.mp3"
     highlightLabel: "Destello dorado"
     layers:
-      far: /assets/pie-pequeno/cover/layer-0.webp
+      far: /assets/pie-pequeno/scene-10/layer-0.webp
       mid: particles
       subject:
         - { character: longneck, x: 38, y: 88, height: 51, flip: true }
@@ -222,7 +232,7 @@ scenes:
         - { character: triceratops, x: 69, y: 90, height: 31, flip: true }
         - { character: stegosaurus, x: 24, y: 94, height: 23, flip: true }
         - { character: duckbill, x: 51, y: 96, height: 22, flip: true }
-      foreground: /assets/pie-pequeno/cover/layer-3.webp
+      foreground: /assets/pie-pequeno/cover/layer-3-dusk.webp
   - id: "scene-11"
     label: "De regreso con Sabio"
     timeOfDay: "night"
@@ -230,6 +240,7 @@ scenes:
     scrubSpeed: 0.95
     lightDirection: "top"
     copyAlign: "left"
+    transition: "sky-pan"
     placeholderMotif: "valley-return"
     highlightSfx: "/assets/pie-pequeno/audio/scene-11-cue.mp3"
     highlightLabel: "Noche en el valle"
@@ -241,7 +252,7 @@ scenes:
         - { character: longneck, x: 70, y: 88, height: 54 }
         - { character: triceratops, x: 49, y: 96, height: 34 }
         - { character: stegosaurus, x: 81, y: 96, height: 24 }
-      foreground: /assets/pie-pequeno/cover/layer-3.webp
+      foreground: /assets/pie-pequeno/cover/layer-3-night.webp
   - id: "scene-12"
     label: "La verdadera magia"
     timeOfDay: "night"
@@ -249,11 +260,12 @@ scenes:
     scrubSpeed: 0.9
     lightDirection: "center"
     copyAlign: "left"
+    transition: "sky-pan"
     placeholderMotif: "starry-finale"
     highlightSfx: "/assets/pie-pequeno/audio/scene-12-cue.mp3"
     highlightLabel: "Final estrellado"
     layers:
-      far: "/assets/pie-pequeno/scene-11/layer-0.webp"
+      far: "/assets/pie-pequeno/scene-12/layer-0.webp"
       mid: particles
       subject:
         - { character: longneck, x: 50, y: 83, height: 68 }
@@ -261,7 +273,7 @@ scenes:
         - { character: stegosaurus, x: 80, y: 91, height: 31 }
         - { character: triceratops, x: 24, y: 93, height: 36, flip: true }
         - { character: duckbill, x: 54, y: 97, height: 31, action: hop }
-      foreground: /assets/pie-pequeno/cover/layer-3.webp
+      foreground: /assets/pie-pequeno/cover/layer-3-night.webp
 ---
 
 ## scene-01

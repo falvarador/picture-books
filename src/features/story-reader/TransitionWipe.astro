@@ -1,0 +1,151 @@
+---
+import type { TransitionKind } from '../parallax-engine/parallax-math';
+
+interface Props {
+  transition: TransitionKind;
+}
+
+const { transition } = Astro.props;
+const isTrunk = transition === 'trunk-wipe';
+const isGolden = transition === 'golden-reveal';
+const isFoliage = transition === 'parting-foliage' || isGolden;
+---
+
+{transition !== 'sky-pan' && (
+  <div
+    class:list={['transition-wipe', isGolden && 'golden']}
+    data-transition={transition}
+    data-active="false"
+    aria-hidden="true"
+  >
+    {isTrunk && (
+      <svg class="wipe-trunk" viewBox="0 0 1600 900" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="trunk-bark" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#221811" />
+            <stop offset="28%" stop-color="#3e2c1e" />
+            <stop offset="56%" stop-color="#5a412d" />
+            <stop offset="85%" stop-color="#312217" />
+            <stop offset="100%" stop-color="#1a120d" />
+          </linearGradient>
+          <linearGradient id="trunk-moss" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4b6b33" />
+            <stop offset="50%" stop-color="#385426" />
+            <stop offset="100%" stop-color="#283d1b" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M540 -20 Q585 210 562 450 Q538 690 505 920 L1095 920 Q1058 680 1038 445 Q1020 205 1065 -20 Z"
+          fill="url(#trunk-bark)"
+          stroke="#19110c"
+          stroke-width="6"
+        />
+        <path
+          d="M615 0 Q640 240 612 480 Q588 700 605 900 M740 0 Q718 270 742 520 Q762 720 735 900 M885 0 Q910 250 882 490 Q860 700 890 900"
+          fill="none"
+          stroke="#261910"
+          stroke-width="10"
+          stroke-linecap="round"
+          opacity="0.65"
+        />
+        <path
+          d="M555 80 Q620 120 632 230 Q595 270 560 220 Z M975 340 Q1040 380 1042 510 Q990 545 960 470 Z M535 580 Q610 615 628 745 Q575 780 515 730 Z"
+          fill="url(#trunk-moss)"
+          opacity="0.88"
+        />
+      </svg>
+    )}
+
+    {isFoliage && (
+      <>
+        <svg class="wipe-foliage left" viewBox="0 0 900 900" preserveAspectRatio="none">
+          <path
+            d="M-30 -20 L840 -20 Q890 120 825 255 Q895 405 830 560 Q885 725 835 920 L-30 920 Z"
+            fill={isGolden ? '#5b4319' : '#1b3524'}
+          />
+          <g fill={isGolden ? '#d9a43b' : '#355d34'}>
+            <ellipse cx="760" cy="140" rx="145" ry="92" />
+            <ellipse cx="810" cy="340" rx="155" ry="105" />
+            <ellipse cx="755" cy="545" rx="150" ry="108" />
+            <ellipse cx="795" cy="760" rx="145" ry="110" />
+          </g>
+          <g fill={isGolden ? '#f6cb62' : '#588246'} opacity="0.82">
+            <ellipse cx="715" cy="240" rx="115" ry="72" />
+            <ellipse cx="745" cy="450" rx="120" ry="78" />
+            <ellipse cx="705" cy="665" rx="118" ry="82" />
+          </g>
+        </svg>
+
+        <svg class="wipe-foliage right" viewBox="0 0 900 900" preserveAspectRatio="none">
+          <path
+            d="M930 -20 L60 -20 Q10 120 75 255 Q5 405 70 560 Q15 725 65 920 L930 920 Z"
+            fill={isGolden ? '#5b4319' : '#1b3524'}
+          />
+          <g fill={isGolden ? '#d9a43b' : '#355d34'}>
+            <ellipse cx="140" cy="140" rx="145" ry="92" />
+            <ellipse cx="90" cy="340" rx="155" ry="105" />
+            <ellipse cx="145" cy="545" rx="150" ry="108" />
+            <ellipse cx="105" cy="760" rx="145" ry="110" />
+          </g>
+          <g fill={isGolden ? '#f6cb62' : '#588246'} opacity="0.82">
+            <ellipse cx="185" cy="240" rx="115" ry="72" />
+            <ellipse cx="155" cy="450" rx="120" ry="78" />
+            <ellipse cx="195" cy="665" rx="118" ry="82" />
+          </g>
+        </svg>
+      </>
+    )}
+  </div>
+)}
+
+<style>
+  @layer components {
+    .transition-wipe {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      overflow: clip;
+      visibility: hidden;
+    }
+
+    .transition-wipe[data-active='true'] {
+      visibility: visible;
+    }
+
+    .wipe-trunk,
+    .wipe-foliage {
+      position: absolute;
+      top: -4%;
+      height: 108%;
+      will-change: transform;
+    }
+
+    .wipe-trunk {
+      inset-inline: 0;
+      width: 100%;
+    }
+
+    .wipe-foliage {
+      width: 56%;
+    }
+
+    .wipe-foliage.left {
+      left: -4%;
+    }
+
+    .wipe-foliage.right {
+      right: -4%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .transition-wipe {
+        display: none;
+      }
+    }
+
+    :global(html[data-paused]) .transition-wipe {
+      display: none;
+    }
+  }
+</style>

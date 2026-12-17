@@ -21,7 +21,7 @@ const { far, mid, subject, foreground } = scene?.layers ?? {
 const layers = [far, mid, subject, foreground] as const;
 const depths = ['0.15', '0.45', '0.80', '1.25'] as const;
 const singleCover = !scene && !cover && publicAsset(data.cover);
-const loading = eager ? 'eager' : 'lazy';
+const loading = 'eager';
 ---
 <story-diorama
   style={publicAsset(far) ? `--forest: url("${far}"); --focus: ${scene?.portraitFocus ?? 85}%` : undefined}
@@ -29,12 +29,13 @@ const loading = eager ? 'eager' : 'lazy';
   data-focus={scene?.portraitFocus}
   data-align={scene?.copyAlign}
   data-speed={scene?.scrubSpeed}
+  data-light={scene?.lightDirection ?? 'right'}
   aria-hidden="true"
 >
   {depths.map((depth, index) => {
     const item = layers[index];
     const src = typeof item === 'string' && publicAsset(item);
-    const actors = Array.isArray(item) && item.map(actor => {
+    const actors = Array.isArray(item) && item.map((actor) => {
       const profile = data.characters?.[actor.character];
       if (!profile) throw new Error(`Unknown character ${actor.character} in ${data.slug}`);
       return { ...actor, ...profile };
@@ -42,23 +43,38 @@ const loading = eager ? 'eager' : 'lazy';
     return (
       <div class="layer" data-depth={depth}>
         {item === 'particles' ? (
-          Array.from({length: 34}, (_, i) => (
-            <i style={`left:${(i*37+12)%97}%;top:${(i*i*5+i*17+4)%100}%;--size:${2+i%5}px;animation-delay:-${i*1.7}s;animation-duration:${5+i%6}s`}></i>
+          Array.from({ length: 34 }, (_, i) => (
+            <i style={`left:${(i * 37 + 12) % 97}%;top:${(i * i * 5 + i * 17 + 4) % 100}%;--size:${2 + (i % 5)}px;animation-delay:-${i * 1.7}s;animation-duration:${5 + (i % 6)}s`}></i>
           ))
-        ) : actors && actors.every(a => publicAsset(a.image)) ? (
+        ) : actors && actors.every((a) => publicAsset(a.image)) ? (
           <div class="cast">
             {actors.map((actor, i) => (
-              <div class:list={['actor', actor.flying && 'flying', actor.flip && 'flipped']}
-                style={`left:${actor.x}%;top:${actor.y}%;height:${actor.height}%;--delay:-${i*1.35}s`}>
+              <div
+                class:list={['actor', actor.flying && 'flying', actor.flip && 'flipped']}
+                data-foot-y={actor.y}
+                data-flying={actor.flying ? 'true' : 'false'}
+                style={`left:${actor.x}%;top:${actor.y}%;height:${actor.height}%;--delay:-${i * 1.35}s`}
+              >
                 <img src={actor.image} alt="" loading={loading} data-action={actor.action} />
               </div>
             ))}
           </div>
         ) : src ? (
-          <img class="plate" src={src} alt="" loading={loading} fetchpriority={eager && !index ? 'high' : 'auto'} />
+          <img
+            class="plate"
+            src={src}
+            alt=""
+            loading={loading}
+            fetchpriority={eager && !index ? 'high' : 'auto'}
+          />
         ) : !singleCover && (
-          <ScenePlaceholderArt layerIndex={index as 0 | 1 | 2 | 3} motif={scene?.placeholderMotif ?? 'cover'}
-            lightDirection={scene?.lightDirection} depthLabel="" showBadge={false} />
+          <ScenePlaceholderArt
+            layerIndex={index as 0 | 1 | 2 | 3}
+            motif={scene?.placeholderMotif ?? 'cover'}
+            lightDirection={scene?.lightDirection}
+            depthLabel=""
+            showBadge={false}
+          />
         )}
       </div>
     );
@@ -75,25 +91,56 @@ const loading = eager ? 'eager' : 'lazy';
       pointer-events: none;
       background: linear-gradient(var(--scene-sky-top), var(--scene-sky-mid), var(--scene-sky-bottom));
     }
-    .layer, .plate { position: absolute; inset: 0; }
-    .plate { width: 100%; height: 100%; object-fit: cover; }
+    .layer,
+    .plate {
+      position: absolute;
+      inset: 0;
+    }
+    .plate {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .layer {
+      will-change: transform;
+    }
     .layer[data-depth='0.15'] {
-      inset: -2%;
+      inset: -5%;
       &::after {
         content: '';
         position: absolute;
         inset: 0;
-        background: radial-gradient(ellipse, transparent 45%, var(--scene-vignette)),
+        background:
+          radial-gradient(ellipse, transparent 44%, var(--scene-vignette)),
           linear-gradient(120deg, var(--scene-ambient-tint), transparent 60%);
       }
     }
+    .diorama[data-light='left'] .layer[data-depth='0.15']::after {
+      background:
+        radial-gradient(ellipse at 22% 24%, var(--scene-ambient-tint), transparent 56%),
+        radial-gradient(ellipse, transparent 44%, var(--scene-vignette));
+    }
+    .diorama[data-light='top'] .layer[data-depth='0.15']::after {
+      background:
+        radial-gradient(ellipse at 50% 8%, var(--scene-ambient-tint), transparent 58%),
+        radial-gradient(ellipse, transparent 44%, var(--scene-vignette));
+    }
+    .diorama[data-light='center'] .layer[data-depth='0.15']::after {
+      background:
+        radial-gradient(circle at 56% 36%, var(--scene-ambient-tint), transparent 60%),
+        radial-gradient(ellipse, transparent 44%, var(--scene-vignette));
+    }
     .cover .layer[data-depth='0.15']::after {
-      background: linear-gradient(90deg, #081e18a3, #0a201575 33%, transparent 59%),
+      background:
+        linear-gradient(90deg, #081e18a3, #0a201575 33%, transparent 59%),
         linear-gradient(#0c241c55, transparent 18%, transparent 78%, #091b14a6);
     }
     .layer[data-depth='1.25'] {
-      inset: 0 -3% min(-9%, -68px);
-      & .plate { object-fit: fill; }
+      inset: -2% -4% min(-7%, -52px);
+      & .plate {
+        object-fit: cover;
+        object-position: center bottom;
+      }
     }
     .cast {
       position: absolute;
@@ -103,16 +150,32 @@ const loading = eager ? 'eager' : 'lazy';
       bottom: 12%;
       transform: translateX(-50%);
     }
-    [data-align='right'] .cast { left: 29%; }
-    [data-align='center'] .cast { left: 50%; width: min(60%, 70dvh); }
-    .cover .cast { width: min(54%, 99dvh); bottom: 9%; left: 70%; }
+    [data-align='right'] .cast {
+      left: 29%;
+    }
+    [data-align='center'] .cast {
+      left: 50%;
+      width: min(60%, 70dvh);
+    }
+    .cover .cast {
+      width: min(54%, 99dvh);
+      bottom: 9%;
+      left: 70%;
+    }
     .actor {
       position: absolute;
-      transform: translate(-50%, -100%);
+      transform: translate3d(calc(-50% + var(--ax, 0px)), calc(-100% + var(--ay, 0px)), 0);
       width: max-content;
 
-      &.flipped { transform: translate(-50%, -100%) scaleX(-1); }
-      & img { width: auto; max-width: none; height: 100%; transform-origin: bottom; }
+      &.flipped {
+        transform: translate3d(calc(-50% + var(--ax, 0px)), calc(-100% + var(--ay, 0px)), 0) scaleX(-1);
+      }
+      & img {
+        width: auto;
+        max-width: none;
+        height: 100%;
+        transform-origin: bottom;
+      }
       &:not(.flying)::before {
         content: '';
         position: absolute;
@@ -120,8 +183,9 @@ const loading = eager ? 'eager' : 'lazy';
         background: radial-gradient(ellipse, #2c1d13c9 5%, #27191174 46%, transparent 71%);
       }
     }
-    :global([data-time-of-day='night']) .cast,
-    :global([data-time-of-day='night']) .layer[data-depth='1.25'] { filter: brightness(.78) saturate(.76) hue-rotate(-8deg); }
+    :global([data-time-of-day='night']) .cast {
+      filter: brightness(0.84) saturate(0.82) hue-rotate(-6deg);
+    }
 
     i {
       position: absolute;
@@ -130,101 +194,208 @@ const loading = eager ? 'eager' : 'lazy';
       border-radius: 50%;
       background: #fff8b2;
       box-shadow: 0 0 6px 2px var(--scene-particle-color), 0 0 15px 4px var(--scene-particle-glow);
-      opacity: .58;
+      opacity: 0.58;
     }
     @media (prefers-reduced-motion: no-preference) {
       .diorama[data-visible] {
-        & i { animation-name: glow; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
-        & .actor img { animation: breathe 4.8s ease-in-out var(--delay) infinite alternate; }
-        & .flying img { animation: glide 4s ease-in-out var(--delay) infinite alternate; }
-        & .actor [data-action='hop'] { animation: hop 5s ease-in-out infinite; }
-        & .actor [data-action='push'] { animation: push 5s ease-in-out infinite; }
-        & .actor [data-action='gust'] { animation: gust 4s ease-in-out infinite; }
+        & i {
+          animation-name: glow;
+          animation-timing-function: ease-in-out;
+          animation-iteration-count: infinite;
+        }
+        & .actor img {
+          animation: breathe 4.8s ease-in-out var(--delay) infinite alternate;
+        }
+        & .flying img {
+          animation: glide 4s ease-in-out var(--delay) infinite alternate;
+        }
+        & .actor [data-action='hop'] {
+          animation: hop 5s ease-in-out infinite;
+        }
+        & .actor [data-action='push'] {
+          animation: push 5s ease-in-out infinite;
+        }
+        & .actor [data-action='gust'] {
+          animation: gust 4s ease-in-out infinite;
+        }
       }
     }
     @keyframes glow {
-      0%, 100% { opacity: 0; transform: translate3d(0, 24px, 0) scale(.6); }
-      50% { opacity: .96; transform: translate3d(14px, -20px, 0); }
-      95% { opacity: 0; transform: translate3d(-8px, -56px, 0) scale(.75); }
+      0%,
+      100% {
+        opacity: 0;
+        transform: translate3d(0, 24px, 0) scale(0.6);
+      }
+      50% {
+        opacity: 0.96;
+        transform: translate3d(14px, -20px, 0);
+      }
+      95% {
+        opacity: 0;
+        transform: translate3d(-8px, -56px, 0) scale(0.75);
+      }
     }
-    @keyframes breathe { to { transform: scale(1.012, .98); } }
+    @keyframes breathe {
+      to {
+        transform: scale(1.012, 0.98);
+      }
+    }
     @keyframes glide {
-      from { transform: translate3d(-8%, 6%, 0) rotate(-7deg); }
-      to { transform: translate3d(6%, -10%, 0) rotate(6deg); }
+      from {
+        transform: translate3d(-8%, 6%, 0) rotate(-7deg);
+      }
+      to {
+        transform: translate3d(6%, -10%, 0) rotate(6deg);
+      }
     }
     @keyframes hop {
-      16%, 34% { transform: scale(1.04, .94); }
-      25% { transform: translate3d(0, -18%, 0); }
-      44% { transform: none; }
+      16%,
+      34% {
+        transform: scale(1.04, 0.94);
+      }
+      25% {
+        transform: translate3d(0, -18%, 0);
+      }
+      44% {
+        transform: none;
+      }
     }
     @keyframes push {
-      20% { transform: translate3d(5%, 0, 0) rotate(3deg); }
-      30%, 45% { transform: translate3d(-8%, 0, 0) rotate(-6deg); }
-      68% { transform: none; }
+      20% {
+        transform: translate3d(5%, 0, 0) rotate(3deg);
+      }
+      30%,
+      45% {
+        transform: translate3d(-8%, 0, 0) rotate(-6deg);
+      }
+      68% {
+        transform: none;
+      }
     }
     @keyframes gust {
-      42% { transform: translate3d(-14%, -26%, 0) rotate(-9deg); }
-      59% { transform: translate3d(10%, 6%, 0) rotate(10deg); }
+      42% {
+        transform: translate3d(-14%, -26%, 0) rotate(-9deg);
+      }
+      59% {
+        transform: translate3d(10%, 6%, 0) rotate(10deg);
+      }
     }
     @media (max-aspect-ratio: 11/10) {
       .cover .layer[data-depth='0.15'] {
-        & .plate { object-position: 84% center; }
-        &::after { background: linear-gradient(#071f18ed, #0a261dc4 33%, #081e185c 52%, transparent 71%, #101e15a6); }
+        & .plate {
+          object-position: 84% center;
+        }
+        &::after {
+          background: linear-gradient(#071f18ed, #0a261dc4 33%, #081e185c 52%, transparent 71%, #101e15a6);
+        }
       }
-      .cover .cast { width: min(97%, 65dvh); bottom: max(6%, 2.75rem); left: 50%; }
-      .diorama[data-align] .cast { left: 50%; bottom: max(7%, 4.6rem); width: min(96%, 61dvh); }
-      .layer[data-depth='1.25'] { top: 40%; inset-inline: -7%; bottom: min(-5%, -44px); }
+      .cover .cast {
+        width: min(97%, 65dvh);
+        bottom: max(6%, 2.75rem);
+        left: 50%;
+      }
+      .diorama[data-align] .cast {
+        left: 50%;
+        bottom: max(7%, 4.6rem);
+        width: min(96%, 61dvh);
+      }
+      .layer[data-depth='1.25'] {
+        top: 40%;
+        inset-inline: -7%;
+        bottom: min(-5%, -44px);
+      }
     }
     @media (max-aspect-ratio: 3/4) {
       [data-focus] .layer[data-depth='0.15'] {
         background: #122b30 var(--forest) center top / cover no-repeat;
-        & .plate { object-position: var(--focus) center; top: 40%; height: 61%; mask-image: linear-gradient(transparent, black 16%); }
+        & .plate {
+          object-position: var(--focus) center;
+          top: 40%;
+          height: 61%;
+          mask-image: linear-gradient(transparent, black 16%);
+        }
       }
       .cover .layer[data-depth='0.15'] {
         background: #0b271e var(--forest) left top / cover no-repeat;
-        & .plate { object-position: 85% center; top: 32%; height: 69%; mask-image: linear-gradient(transparent, black 18%); }
-        &::after { background: linear-gradient(#071f186e, #0a261d8a 33%, transparent 55%, transparent 78%, #101e15a6); }
+        & .plate {
+          object-position: 85% center;
+          top: 32%;
+          height: 69%;
+          mask-image: linear-gradient(transparent, black 18%);
+        }
+        &::after {
+          background: linear-gradient(#071f186e, #0a261d8a 33%, transparent 55%, transparent 78%, #101e15a6);
+        }
       }
     }
     @media (max-height: 38rem) and (orientation: landscape) {
-      .cast { bottom: 9%; width: min(53%, 94dvh); }
-      .cover .cast { width: min(53%, 99dvh); bottom: 10%; }
+      .cast {
+        bottom: 9%;
+        width: min(53%, 94dvh);
+      }
+      .cover .cast {
+        width: min(53%, 99dvh);
+        bottom: 10%;
+      }
     }
     @media (max-aspect-ratio: 11/10) and (max-height: 46rem) {
-      .diorama[data-align] .cast { width: min(94%, 48dvh); }
+      .diorama[data-align] .cast {
+        width: min(94%, 48dvh);
+      }
     }
     @media (max-aspect-ratio: 11/10) and (max-height: 38rem) {
-      .diorama[data-align] .cast { bottom: 3%; }
+      .diorama[data-align] .cast {
+        bottom: 3%;
+      }
     }
   }
 </style>
 
 <script>
-  import { clamp, computeLayerMotion, computeTrackProgress, hasFinePointer, lerp, prefersReducedMotion } from '../parallax-engine/parallax-math';
+  import {
+    clamp,
+    computeActorDepthOffset,
+    computeLayerMotion,
+    computeTrackProgress,
+    hasFinePointer,
+    lerp,
+    prefersReducedMotion,
+  } from '../parallax-engine/parallax-math';
 
   class StoryDiorama extends HTMLElement {
     private track!: HTMLElement;
     private layers: HTMLElement[] = [];
+    private actors: HTMLElement[] = [];
     private frame = 0;
     private x = 0;
     private y = 0;
     private targetX = 0;
     private targetY = 0;
+    private warmed = false;
     private motion = matchMedia('(prefers-reduced-motion: reduce)');
-    private observer = new IntersectionObserver(([entry]) => {
-      this.toggleAttribute('data-visible', entry.isIntersecting);
-      if (entry.isIntersecting) this.schedule();
-    });
+    private observer = new IntersectionObserver(
+      ([entry]) => {
+        this.toggleAttribute('data-visible', entry.isIntersecting);
+        if (entry.isIntersecting) {
+          this.warmDecodePlates();
+          this.schedule();
+        }
+      },
+      { rootMargin: '300px 0px' }
+    );
+
     connectedCallback() {
       this.layers = Array.from(this.querySelectorAll('.layer'));
+      this.actors = Array.from(this.querySelectorAll('.actor'));
       this.track = this.closest<HTMLElement>('story-scene,story-card')!;
       this.observer.observe(this);
       window.addEventListener('scroll', this.schedule, { passive: true });
       window.addEventListener('resize', this.schedule);
-      window.addEventListener('pointermove', this.pointer);
+      window.addEventListener('pointermove', this.pointer, { passive: true });
       document.addEventListener('story:motion', this.schedule);
       this.motion.addEventListener('change', this.schedule);
     }
+
     disconnectedCallback() {
       this.observer.disconnect();
       window.removeEventListener('scroll', this.schedule);
@@ -234,15 +405,29 @@ const loading = eager ? 'eager' : 'lazy';
       this.motion.removeEventListener('change', this.schedule);
       cancelAnimationFrame(this.frame);
     }
+
+    private warmDecodePlates() {
+      if (this.warmed) return;
+      this.warmed = true;
+      this.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
+        if (img.loading === 'lazy') img.loading = 'eager';
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => {});
+        }
+      });
+    }
+
     private pointer = (event: PointerEvent) => {
       if (!this.hasAttribute('data-visible') || !hasFinePointer() || prefersReducedMotion()) return;
-      this.targetX = event.clientX / innerWidth * 2 - 1;
-      this.targetY = event.clientY / innerHeight * 2 - 1;
+      this.targetX = (event.clientX / innerWidth) * 2 - 1;
+      this.targetY = (event.clientY / innerHeight) * 2 - 1;
       this.schedule();
     };
+
     private schedule = () => {
       if (!this.frame && this.hasAttribute('data-visible')) this.frame = requestAnimationFrame(this.paint);
     };
+
     private paint = () => {
       this.frame = 0;
       const rect = this.track.getBoundingClientRect();
@@ -250,16 +435,32 @@ const loading = eager ? 'eager' : 'lazy';
         ? clamp(-rect.top / innerHeight, 0, 1)
         : computeTrackProgress(rect.top, rect.height, innerHeight);
       const reducedMotion = prefersReducedMotion();
-      this.x = lerp(this.x, this.targetX, .1);
-      this.y = lerp(this.y, this.targetY, .1);
+      this.x = lerp(this.x, this.targetX, 0.1);
+      this.y = lerp(this.y, this.targetY, 0.1);
+
       for (const layer of this.layers) {
-        const {tx, ty, scale} = computeLayerMotion({
-          progress, depth: Number(layer.dataset.depth), scrubSpeed: Number(this.dataset.speed ?? 1),
-          pointerX: this.x, pointerY: this.y, reducedMotion,
+        const { tx, ty, scale } = computeLayerMotion({
+          progress,
+          depth: Number(layer.dataset.depth),
+          scrubSpeed: Number(this.dataset.speed ?? 1),
+          pointerX: this.x,
+          pointerY: this.y,
+          reducedMotion,
         });
-        layer.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+        layer.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
       }
-      if (!reducedMotion && Math.abs(this.x-this.targetX) + Math.abs(this.y-this.targetY) > .003) this.schedule();
+
+      for (const actor of this.actors) {
+        const footY = Number(actor.dataset.footY ?? 85);
+        const flying = actor.dataset.flying === 'true';
+        const offset = computeActorDepthOffset(footY, flying, progress, this.x, this.y, reducedMotion);
+        actor.style.setProperty('--ax', `${offset.tx.toFixed(2)}px`);
+        actor.style.setProperty('--ay', `${offset.ty.toFixed(2)}px`);
+      }
+
+      if (!reducedMotion && Math.abs(this.x - this.targetX) + Math.abs(this.y - this.targetY) > 0.003) {
+        this.schedule();
+      }
     };
   }
   customElements.define('story-diorama', StoryDiorama);

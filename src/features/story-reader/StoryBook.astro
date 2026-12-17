@@ -92,13 +92,61 @@ const hasAudio = pageTurn || data.scenes.some(s => publicAsset(s.highlightSfx));
       this.scenes.forEach(scene => this.observer.observe(scene));
       this.addEventListener('story:navigate', this.navigate);
       window.addEventListener('keydown', this.keyboard);
-      const progress = new URLSearchParams(location.search).get('p');
+      const params = new URLSearchParams(location.search);
+      const progress = params.get('p');
       if (progress !== null && Number.isFinite(+progress)) {
-        requestAnimationFrame(() => window.scrollTo({
-          top: (document.documentElement.scrollHeight - innerHeight) * clamp(+progress, 0, 1),
-          behavior: 'instant',
-        }));
+        requestAnimationFrame(() => {
+          window.scrollTo({
+            top: (document.documentElement.scrollHeight - innerHeight) * clamp(+progress, 0, 1),
+            behavior: 'instant',
+          });
+          if (params.get('screenshot') === '1') {
+            void this.markScreenshotReady();
+          }
+        });
+      } else if (params.get('screenshot') === '1') {
+        void this.markScreenshotReady();
       }
+    }
+
+    private async markScreenshotReady() {
+      await document.fonts.ready;
+      const imgs = Array.from(this.querySelectorAll<HTMLImageElement>('img'));
+      await Promise.all(
+        imgs.map((img) => {
+          if (img.complete) return Promise.resolve();
+          return new Promise<void>((resolve) => {
+            img.addEventListener('load', () => resolve(), { once: true });
+            img.addEventListener('error', () => resolve(), { once: true });
+            setTimeout(resolve, 2500);
+          });
+        })
+      );
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+      );
+      const boxes: Array<Record<string, unknown>> = [];
+      const activeScene = this.scenes[Math.max(0, this.index)];
+      if (activeScene) {
+        activeScene.querySelectorAll<HTMLElement>('h2, p, button, a').forEach((el, idx) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          if (rect.bottom < 0 || rect.top > innerHeight) return;
+          const style = getComputedStyle(el);
+          boxes.push({
+            label: `${activeScene.id}-${el.tagName.toLowerCase()}-${idx}`,
+            color: style.color,
+            fontSize: parseFloat(style.fontSize),
+            fontWeight: style.fontWeight,
+            x0: Math.round(rect.left),
+            y0: Math.round(rect.top),
+            x1: Math.round(rect.right),
+            y1: Math.round(rect.bottom),
+          });
+        });
+      }
+      (window as unknown as { __QA_TEXT_BOXES__?: unknown }).__QA_TEXT_BOXES__ = boxes;
+      document.body.id = 'screenshot-ready';
     }
 
     disconnectedCallback() {

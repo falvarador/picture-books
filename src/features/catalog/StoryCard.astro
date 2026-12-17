@@ -242,6 +242,24 @@ const path = `/stories/${data.slug}/`;
       border: 0;
       border-radius: 2rem;
       padding: 2.6rem 1.5rem 2rem;
+      opacity: 0;
+      transform: translate3d(0, 14px, 0) scale(0.98);
+      transition:
+        opacity 220ms var(--ease-out-silk),
+        transform 220ms var(--ease-out-silk),
+        display 220ms,
+        overlay 220ms;
+      transition-behavior: allow-discrete;
+      &[open] {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      @starting-style {
+        &[open] {
+          opacity: 0;
+          transform: translate3d(0, 14px, 0) scale(0.98);
+        }
+      }
       &::backdrop { background: #071e19c7; }
       & form { position: absolute; right: .85rem; top: .85rem; }
       & button {
@@ -269,10 +287,10 @@ const path = `/stories/${data.slug}/`;
       & img { aspect-ratio: 16/9; object-fit: cover; width: 100%; border-radius: 1.1rem; margin-bottom: .6rem; }
     }
     @media (prefers-reduced-motion: no-preference) {
-      .start, .chapters li a { transition: transform .25s ease; &:hover { transform: translate3d(0,-4px,0); } }
-      .explore svg { animation: nudge 1.6s ease-in-out infinite alternate; }
+      .start, .chapters li a, .explore svg { transition: transform .25s ease; }
+      .start:hover, .chapters li a:hover { transform: translate3d(0,-4px,0); }
+      .explore:hover svg { transform: translate3d(0,4px,0); }
     }
-    @keyframes nudge { to { transform: translate3d(0,5px,0); } }
     @media (max-aspect-ratio: 11/10) {
       .hero { min-height: max(100dvh, 35rem); align-items: start; padding-top: max(5rem, 11dvh); }
       .copy { width: 97%; margin: 0 auto; }
