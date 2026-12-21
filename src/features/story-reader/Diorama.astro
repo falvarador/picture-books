@@ -20,11 +20,12 @@ const { far, mid, subject, foreground } = scene?.layers ?? {
 };
 const layers = [far, mid, subject, foreground] as const;
 const depths = ['0.15', '0.45', '0.80', '1.25'] as const;
+const farSrc = publicAsset(far);
 const singleCover = !scene && !cover && publicAsset(data.cover);
 const loading = 'eager';
 ---
 <story-diorama
-  style={publicAsset(far) ? `--forest: url("${far}"); --focus: ${scene?.portraitFocus ?? 85}%` : undefined}
+  style={farSrc ? `--forest: url("${farSrc}"); --focus: ${scene?.portraitFocus ?? 85}%` : undefined}
   class:list={['diorama', !scene && 'cover']}
   data-focus={scene?.portraitFocus}
   data-align={scene?.copyAlign}
@@ -38,7 +39,7 @@ const loading = 'eager';
     const actors = Array.isArray(item) && item.map((actor) => {
       const profile = data.characters?.[actor.character];
       if (!profile) throw new Error(`Unknown character ${actor.character} in ${data.slug}`);
-      return { ...actor, ...profile };
+      return { ...actor, ...profile, imageSrc: publicAsset(profile.image) };
     });
     return (
       <div class="layer" data-depth={depth}>
@@ -46,7 +47,7 @@ const loading = 'eager';
           Array.from({ length: 34 }, (_, i) => (
             <i style={`left:${(i * 37 + 12) % 97}%;top:${(i * i * 5 + i * 17 + 4) % 100}%;--size:${2 + (i % 5)}px;animation-delay:-${i * 1.7}s;animation-duration:${5 + (i % 6)}s`}></i>
           ))
-        ) : actors && actors.every((a) => publicAsset(a.image)) ? (
+        ) : actors && actors.every((a) => a.imageSrc) ? (
           <div class="cast">
             {actors.map((actor, i) => (
               <div
@@ -55,7 +56,7 @@ const loading = 'eager';
                 data-flying={actor.flying ? 'true' : 'false'}
                 style={`left:${actor.x}%;top:${actor.y}%;height:${actor.height}%;--delay:-${i * 1.35}s`}
               >
-                <img src={actor.image} alt="" loading={loading} data-action={actor.action} />
+                <img src={actor.imageSrc} alt="" loading={loading} data-action={actor.action} />
               </div>
             ))}
           </div>

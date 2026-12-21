@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { withBase } from '../utils/public-asset';
 
 interface Props {
   title: string;
@@ -14,6 +15,8 @@ const {
   lang = 'es',
   bodyClass = '',
 } = Astro.props;
+
+const storiesPrefix = withBase('/stories/');
 ---
 
 <!doctype html>
@@ -22,22 +25,22 @@ const {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" href="/fonts/fraunces.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="preload" href="/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="preload" href={withBase('/fonts/fraunces.ttf')} as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href={withBase('/fonts/nunito.woff2')} as="font" type="font/woff2" crossorigin />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
   </head>
   <body class={bodyClass}>
     <slot />
-    <script is:inline>
+    <script is:inline define:vars={{ storiesPrefix }}>
       window.addEventListener('pagereveal', (event) => {
         if (!event.viewTransition || !window.navigation?.activation) return;
         const fromPath = new URL(window.navigation.activation.from.url).pathname;
         const toPath = new URL(window.navigation.activation.entry.url).pathname;
-        if (toPath.startsWith('/stories/') && !fromPath.startsWith('/stories/')) {
+        if (toPath.startsWith(storiesPrefix) && !fromPath.startsWith(storiesPrefix)) {
           event.viewTransition.types.add('to-story');
-        } else if (!toPath.startsWith('/stories/') && fromPath.startsWith('/stories/')) {
+        } else if (!toPath.startsWith(storiesPrefix) && fromPath.startsWith(storiesPrefix)) {
           event.viewTransition.types.add('to-catalog');
         }
       });

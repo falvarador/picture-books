@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import type { SceneNarrationMap } from '../../shared/utils/markdown-scenes';
-import { publicAsset } from '../../shared/utils/public-asset';
+import { publicAsset, withBase } from '../../shared/utils/public-asset';
 import ReadingTools from '../../shared/ReadingTools.astro';
 import StoryAudio from './StoryAudio.astro';
 import StoryNav from './StoryNav.astro';
@@ -18,7 +18,7 @@ const hasAudio = pageTurn || data.scenes.some(s => publicAsset(s.highlightSfx));
 ---
 <story-book data-time-of-day={data.scenes[0].timeOfDay}>
   <header>
-    <a href="/" class="tool back" aria-label="Volver a la biblioteca">
+    <a href={withBase('/')} class="tool back" aria-label="Volver a la biblioteca">
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
         <path d="M20 12H4m7-7-7 7 7 7"/>
       </svg>

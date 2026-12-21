@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import ReadingTools from '../../shared/ReadingTools.astro';
-import { publicAsset } from '../../shared/utils/public-asset';
+import { publicAsset, withBase } from '../../shared/utils/public-asset';
 import Diorama from '../story-reader/Diorama.astro';
 
 type Story = CollectionEntry<'stories'>;
@@ -9,7 +9,7 @@ interface Props { story: Story; index: number; stories: Story[] }
 const { story: {data}, index, stories } = Astro.props;
 const [first, second] = data.title.split(/ y el (.+)/, 2);
 const characters = Object.values(data.characters ?? {});
-const path = `/stories/${data.slug}/`;
+const path = withBase(`/stories/${data.slug}/`);
 ---
 <story-card id={data.slug}>
   <section class="hero" aria-label={data.title}>
@@ -17,7 +17,7 @@ const path = `/stories/${data.slug}/`;
       <Diorama data={data} eager={index === 0}/>
     </div>
     <header>
-      <a href="/" class="brand"><img src="/favicon.svg" alt="" width="49" height="44"/>Cuentos en Diorama</a>
+      <a href={withBase('/')} class="brand"><img src={withBase('/favicon.svg')} alt="" width="49" height="44"/>Cuentos en Diorama</a>
       <div class="actions">
         {stories.length > 1 && <button class="tool library" data-dialog="library" aria-label="Biblioteca">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3v18m5-18v18m4-17 6 17"/></svg>
@@ -83,7 +83,7 @@ const path = `/stories/${data.slug}/`;
       {data.scenes.map((scene,i) => (
         <li>
           <a href={`${path}#${scene.id}`}>
-            <img src={publicAsset(scene.layers.far) ?? publicAsset(data.cover) ?? '/favicon.svg'} alt="" loading="lazy"/>
+            <img src={publicAsset(scene.layers.far) ?? publicAsset(data.cover) ?? withBase('/favicon.svg')} alt="" loading="lazy"/>
             <span>{i+1}</span>{scene.label}
           </a>
         </li>
@@ -96,7 +96,7 @@ const path = `/stories/${data.slug}/`;
     <form method="dialog"><button aria-label="Cerrar">×</button></form>
     <h2>Los personajes</h2>
     <ul>{characters.map(({image,name,bio}) => (
-      <li><img src={image} alt="" loading="lazy"/><h3>{name}</h3><p>{bio}</p></li>
+      <li><img src={publicAsset(image) ?? withBase(image)} alt="" loading="lazy"/><h3>{name}</h3><p>{bio}</p></li>
     ))}</ul>
   </dialog>}
   {stories.length > 1 && <dialog class="library" aria-label="Biblioteca">

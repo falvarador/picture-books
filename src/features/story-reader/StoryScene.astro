@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import Diorama from './Diorama.astro';
 import TransitionWipe from './TransitionWipe.astro';
-import { publicAsset } from '../../shared/utils/public-asset';
+import { publicAsset, withBase } from '../../shared/utils/public-asset';
 
 interface Props {
   data: CollectionEntry<'stories'>['data'];
@@ -40,7 +40,7 @@ const cue = publicAsset(scene.highlightSfx);
       {index === data.scenes.length - 1 && (
         <div class="end">
           <a href={`#${data.scenes[0].id}`}>Leer otra vez</a>
-          <a href="/">Volver a la biblioteca</a>
+          <a href={withBase('/')}>Volver a la biblioteca</a>
         </div>
       )}
     </article>
