@@ -379,6 +379,19 @@ const timeLabels: Record<SceneSummary['timeOfDay'], string> = {
         display: none;
       }
     }
+    @media (max-height: 38rem) {
+      :global(story-book:has(story-audio)) .story-nav { right: 10.65rem; }
+    }
+    @media (max-height: 38rem) and (width > 32rem) {
+      :global(story-book:has(story-audio[data-muted='false'])) .story-nav { right: 16.5rem; }
+    }
+    @media (max-height: 38rem) and (max-width: 38rem) {
+      .time-badge { display: none; }
+    }
+    @media (max-height: 38rem) and (max-width: 26rem) {
+      .nav-status { display: none; }
+      .nav-step { width: clamp(2rem, 100vw / 3 - 4.55rem, 2.75rem); }
+    }
   }
 </style>
 

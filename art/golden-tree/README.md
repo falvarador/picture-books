@@ -1,0 +1,12 @@
+# Wonder poses
+
+The built-in image generation tool used [the original cast](../../src/assets/pie-pequeno/characters.jpg) as its reference. The four transparent quadrants of the 1536 × 1024 sheet are stored as individual [WebP sprites](../../public/assets/pie-pequeno/scene-10/) in reading order. Petrie uses the existing flying pose. The forest and foreground use the existing watercolor scene and dusk foliage.
+
+## Prompt
+
+Create one landscape transparent PNG sprite sheet for a hand-painted watercolor children's book, using my uploaded character sheet characters.jpg as the precise character design guide. The emotion is joyful awe at a golden light up above. EXACTLY FOUR isolated FULL BODY dinosaur children, no other items. Transparent empty space all around each character, absolutely no overlapping, no floor or shadows, no background or writing, no grid lines, no labels. Arrange in a 2 by 2 grid of four equal cells, one large separate full-body animal inside each quadrant, entirely contained inside its own quadrant with generous padding at the center dividing lines. Equal visual importance, we will resize later. Soft warm amber rim lighting from above, fine brown colored pencil outlines, luminous creamy highlights, subtle watercolor texture, dimensional round modeled watercolor washes, eyes with bright white highlights, beautifully expressive, same as my reference. NOT 3D or shiny CGI. 
+TOP LEFT ONLY: Pie Pequeño, the young warm chestnut and tan long-neck in my reference, three-quarter side view facing RIGHT, tail curls to left. Big expressive brown eyes gazing UP and right about 40 degrees, raises his chin, happy awestruck open smile. Long elegantly raised neck, warm cream belly, brown patches down back, sturdy four feet, visible rounded ivory nails. 
+TOP RIGHT ONLY: Cera, the little orange triceratops in the reference facing LEFT looking UP and left, joyous delighted friendly expression, a short nose horn and little ivory horns around scalloped orange frill. 
+BOTTOM LEFT ONLY: Espora the little round purple-blue stegosaurus with gold plates and dots facing RIGHT looking UP and right with a bright smile, four short chubby legs.
+BOTTOM RIGHT ONLY: Pato the little green biped duckbill in the reference facing LEFT looking UP and left, mouth open with joy, tiny hands held together in delight at chest, long green tail extending right. 
+Each animal must fit its quadrant fully. Leave the entire horizontal center and vertical center lines blank for separating the sprites. No flying character and no elder. No text.

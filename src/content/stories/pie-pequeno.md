@@ -11,6 +11,7 @@ characters:
   longneck:
     name: Pie Pequeño
     image: /assets/pie-pequeno/cast/longneck.webp
+    previewPath: "/forest-3d/"
     bio: Siempre tiene una idea para ayudar a sus amigos.
   triceratops:
     name: Cera
@@ -37,14 +38,16 @@ coverLayers:
   layer0: /assets/pie-pequeno/cover/layer-0.webp
   layer1: particles
   layer2:
-    - { character: longneck, x: 44, y: 85, height: 78, flip: true }
-    - { character: flyer, x: 80, y: 35, height: 26 }
-    - { character: triceratops, x: 21, y: 92, height: 43, flip: true }
-    - { character: stegosaurus, x: 80, y: 92, height: 34 }
-    - { character: duckbill, x: 54, y: 97, height: 33 }
+    - { character: longneck, x: 44, y: 85, height: 78, depth: 0.21, drift: [2, -4], flip: true }
+    - { character: flyer, x: 80, y: 35, height: 26, depth: 0.47, drift: [-6, 4] }
+    - { character: triceratops, x: 21, y: 92, height: 43, depth: 0.56, drift: [-1, -5], flip: true }
+    - { character: stegosaurus, x: 80, y: 92, height: 34, depth: 0.77, drift: [2, -3] }
+    - { character: duckbill, x: 54, y: 97, height: 33, depth: 0.98, drift: [-2, -1] }
   layer3: /assets/pie-pequeno/cover/layer-3.webp
 scenes:
   - id: "scene-01"
+    emotion: Joy
+    interaction: { effect: meadow, label: "Saltar juntos" }
     label: "Mañana en el Valle Verde"
     timeOfDay: "dawn"
     scrubSpeed: 1
@@ -52,19 +55,22 @@ scenes:
     copyAlign: "left"
     transition: "parting-foliage"
     placeholderMotif: "valley-river"
+    ambience: "/assets/pie-pequeno/audio/meadow.mp3"
     highlightSfx: "/assets/pie-pequeno/audio/scene-01-cue.mp3"
     highlightLabel: "Río al amanecer"
     layers:
       far: "/assets/pie-pequeno/scene-01/layer-0.webp"
       mid: particles
       subject:
-        - { character: longneck, x: 51, y: 83, height: 67 }
-        - { character: triceratops, x: 79, y: 89, height: 39 }
-        - { character: flyer, x: 16, y: 38, height: 23 }
-        - { character: stegosaurus, x: 45, y: 94, height: 28, flip: true }
-        - { character: duckbill, x: 18, y: 91, height: 32, flip: true, action: hop }
+        - { character: longneck, pose: /assets/pie-pequeno/poses/play.webp, x: 38, y: 70, height: 61, depth: 0.25, drift: [5, -3], action: stride }
+        - { character: flyer, pose: /assets/pie-pequeno/poses/scout.webp, x: 78, y: 28, height: 17, depth: 0.46, drift: [-3, 6], action: soar, flip: true }
+        - { character: triceratops, pose: /assets/pie-pequeno/poses/bound.webp, x: 77, y: 89, height: 42, depth: 0.62, drift: [-2, -4], action: hop, flip: true }
+        - { character: stegosaurus, pose: /assets/pie-pequeno/poses/leap.webp, x: 18, y: 94, height: 28, depth: 0.81, drift: [5, -5], action: hop }
+        - { character: duckbill, pose: /assets/pie-pequeno/poses/skip.webp, x: 47, y: 99, height: 29, depth: 0.97, drift: [2, -1], action: hop }
       foreground: /assets/pie-pequeno/cover/layer-3-dawn.webp
   - id: "scene-02"
+    emotion: Listen
+    interaction: { effect: kindness, label: "Compartir cariño" }
     label: "El consejo de Sabio"
     timeOfDay: "dawn"
     scrubSpeed: 0.95
@@ -72,17 +78,20 @@ scenes:
     copyAlign: "left"
     transition: "sky-pan"
     placeholderMotif: "sabio-counsel"
+    ambience: "/assets/pie-pequeno/audio/grove.mp3"
     highlightSfx: "/assets/pie-pequeno/audio/scene-02-cue.mp3"
     highlightLabel: "Consejo de Sabio"
     layers:
       far: "/assets/pie-pequeno/scene-02/layer-0.webp"
       mid: particles
       subject:
-        - { character: elder, x: 68, y: 83, height: 78 }
-        - { character: longneck, x: 28, y: 91, height: 51, flip: true }
-        - { character: duckbill, x: 46, y: 96, height: 25, flip: true }
+        - { character: elder, pose: /assets/pie-pequeno/poses/advise.webp, x: 66, y: 80, height: 81, depth: 0.1, drift: [1, -3], action: nod }
+        - { character: longneck, pose: /assets/pie-pequeno/poses/listen.webp, x: 22, y: 90, height: 53, depth: 0.61, drift: [1, -5], action: lean }
+        - { character: duckbill, pose: /assets/pie-pequeno/poses/reach.webp, x: 45, y: 99, height: 27, depth: 0.95, drift: [1, -3], action: lean }
       foreground: /assets/pie-pequeno/cover/layer-3-dawn.webp
   - id: "scene-03"
+    emotion: Excited
+    interaction: { effect: sunbeams, label: "Iluminar el bosque" }
     label: "Rumbo al bosque frondoso"
     timeOfDay: "day"
     scrubSpeed: 1.05
@@ -90,19 +99,22 @@ scenes:
     copyAlign: "left"
     transition: "trunk-wipe"
     placeholderMotif: "sunlit-forest"
+    ambience: "/assets/pie-pequeno/audio/canopy.mp3"
     highlightSfx: "/assets/pie-pequeno/audio/scene-03-cue.mp3"
     highlightLabel: "Brisa del bosque"
     layers:
       far: "/assets/pie-pequeno/scene-03/layer-0.webp"
       mid: particles
       subject:
-        - { character: longneck, x: 39, y: 81, height: 67, flip: true }
-        - { character: flyer, x: 75, y: 38, height: 23 }
-        - { character: stegosaurus, x: 17, y: 88, height: 26, flip: true }
-        - { character: triceratops, x: 74, y: 93, height: 39, flip: true }
-        - { character: duckbill, x: 47, y: 96, height: 29, flip: true }
+        - { character: longneck, pose: /assets/pie-pequeno/poses/play.webp, x: 59, y: 72, height: 62, depth: 0.22, drift: [8, -6], action: stride }
+        - { character: flyer, pose: /assets/pie-pequeno/poses/scout.webp, x: 22, y: 33, height: 19, depth: 0.5, drift: [12, 6], action: soar }
+        - { character: triceratops, pose: /assets/pie-pequeno/poses/bound.webp, x: 21, y: 86, height: 40, depth: 0.42, drift: [8, -5], action: stride }
+        - { character: stegosaurus, pose: /assets/pie-pequeno/poses/leap.webp, x: 78, y: 97, height: 27, depth: 0.81, drift: [4, -4], action: hop }
+        - { character: duckbill, pose: /assets/pie-pequeno/poses/skip.webp, x: 45, y: 98, height: 29, depth: 0.98, drift: [7, -1], action: hop }
       foreground: /assets/pie-pequeno/cover/layer-3.webp
   - id: "scene-04"
+    emotion: Worry
+    interaction: { effect: splash, label: "Salpicar con Pato" }
     label: "El arroyo profundo"
     timeOfDay: "day"
     scrubSpeed: 1.1
@@ -110,17 +122,20 @@ scenes:
     copyAlign: "left"
     transition: "trunk-wipe"
     placeholderMotif: "rushing-stream"
+    ambience: "/assets/pie-pequeno/audio/brook.mp3"
     highlightSfx: "/assets/pie-pequeno/audio/scene-04-cue.mp3"
     highlightLabel: "Arroyo rápido"
     layers:
       far: "/assets/pie-pequeno/scene-04/layer-0.webp"
       mid: particles
       subject:
-        - { character: longneck, x: 66, y: 83, height: 64 }
-        - { character: triceratops, x: 80, y: 94, height: 32 }
-        - { character: duckbill, x: 34, y: 93, height: 42 }
+        - { character: duckbill, pose: /assets/pie-pequeno/poses/swim.webp, x: 17, y: 57, height: 22, depth: 0.12, drift: [0, 6], action: swim, flip: true }
+        - { character: longneck, pose: /assets/pie-pequeno/poses/worry.webp, x: 56, y: 82, height: 44, depth: 0.51, drift: [-3, -5], action: nod }
+        - { character: triceratops, x: 82, y: 96, height: 34, depth: 0.94, drift: [-2, -2], action: lean }
       foreground: /assets/pie-pequeno/cover/layer-3.webp
   - id: "scene-05"
+    emotion: Idea
+    interaction: { effect: bridge, label: "Armar el puente" }
     label: "El puente de piedras"
     timeOfDay: "day"
     scrubSpeed: 1
@@ -128,17 +143,20 @@ scenes:
     copyAlign: "right"
     transition: "trunk-wipe"
     placeholderMotif: "stone-bridge"
+    ambience: "/assets/pie-pequeno/audio/brook.mp3"
     highlightSfx: "/assets/pie-pequeno/audio/scene-05-cue.mp3"
     highlightLabel: "Puente de piedras"
     layers:
       far: "/assets/pie-pequeno/scene-05/layer-0.webp"
       mid: particles
       subject:
-        - { character: longneck, x: 64, y: 84, height: 60 }
-        - { character: flyer, x: 29, y: 35, height: 29 }
-        - { character: triceratops, x: 36, y: 95, height: 42, flip: true, action: push }
+        - { character: longneck, pose: /assets/pie-pequeno/poses/idea.webp, x: 28, y: 75, height: 65, depth: 0.27, drift: [-3, -6], action: lean }
+        - { character: flyer, pose: /assets/pie-pequeno/poses/scout.webp, x: 76, y: 32, height: 21, depth: 0.68, drift: [-14, 10], action: soar, flip: true }
+        - { character: triceratops, pose: /assets/pie-pequeno/poses/boulder.webp, x: 57, y: 97, height: 43, depth: 0.93, drift: [7, -3], action: push }
       foreground: /assets/pie-pequeno/cover/layer-3.webp
   - id: "scene-06"
+    emotion: Surprise
+    interaction: { effect: branches, label: "Empujar con Cera" }
     label: "El sendero bloqueado"
     timeOfDay: "day"
     scrubSpeed: 1.15
@@ -146,16 +164,20 @@ scenes:
     copyAlign: "right"
     transition: "trunk-wipe"
     placeholderMotif: "fallen-branches"
+    ambience: "/assets/pie-pequeno/audio/trail.mp3"
     highlightSfx: "/assets/pie-pequeno/audio/scene-06-cue.mp3"
     highlightLabel: "Ramas en el sendero"
     layers:
       far: "/assets/pie-pequeno/scene-06/layer-0.webp"
       mid: particles
       subject:
-        - { character: stegosaurus, x: 27, y: 84, height: 29, flip: true }
-        - { character: triceratops, x: 62, y: 95, height: 52, flip: true, action: push }
+        - { character: longneck, pose: /assets/pie-pequeno/poses/worry.webp, x: 31, y: 63, height: 42, depth: 0.16, drift: [1, -4], action: lean, flip: true }
+        - { character: stegosaurus, x: 16, y: 93, height: 28, depth: 0.49, drift: [1, -5], action: nod, flip: true }
+        - { character: triceratops, pose: /assets/pie-pequeno/poses/branch.webp, x: 60, y: 97, height: 49, depth: 0.94, drift: [6, -4], action: push }
       foreground: /assets/pie-pequeno/cover/layer-3.webp
   - id: "scene-07"
+    emotion: Caution
+    interaction: { effect: leaf-trail, label: "Colocar hojas" }
     label: "Camino de hojas grandes"
     timeOfDay: "day"
     scrubSpeed: 1
@@ -163,17 +185,20 @@ scenes:
     copyAlign: "right"
     transition: "trunk-wipe"
     placeholderMotif: "leaf-path"
+    ambience: "/assets/pie-pequeno/audio/trail.mp3"
     highlightSfx: "/assets/pie-pequeno/audio/scene-07-cue.mp3"
     highlightLabel: "Sendero de hojas"
     layers:
       far: "/assets/pie-pequeno/scene-07/layer-0.webp"
       mid: particles
       subject:
-        - { character: longneck, x: 31, y: 79, height: 60, flip: true }
-        - { character: duckbill, x: 71, y: 85, height: 29 }
-        - { character: stegosaurus, x: 48, y: 96, height: 40, flip: true }
+        - { character: longneck, x: 23, y: 72, height: 59, depth: 0.18, drift: [-1, -6], action: nod, flip: true }
+        - { character: duckbill, pose: /assets/pie-pequeno/poses/reach.webp, x: 70, y: 69, height: 31, depth: 0.43, drift: [4, -8], action: lean, flip: true }
+        - { character: stegosaurus, pose: /assets/pie-pequeno/poses/leaf.webp, x: 45, y: 97, height: 44, depth: 0.95, drift: [10, -3], action: stride }
       foreground: /assets/pie-pequeno/cover/layer-3.webp
   - id: "scene-08"
+    emotion: Hope
+    interaction: { effect: wind, label: "Soplar el viento" }
     label: "La colina y el viento"
     timeOfDay: "dusk"
     scrubSpeed: 1.1
@@ -181,18 +206,21 @@ scenes:
     copyAlign: "right"
     transition: "sky-pan"
     placeholderMotif: "steep-hill-wind"
+    ambience: "/assets/pie-pequeno/audio/hill.mp3"
     highlightSfx: "/assets/pie-pequeno/audio/scene-08-cue.mp3"
     highlightLabel: "Viento en la colina"
     layers:
       far: "/assets/pie-pequeno/scene-08/layer-0.webp"
       mid: particles
       subject:
-        - { character: longneck, x: 39, y: 89, height: 61, flip: true }
-        - { character: flyer, x: 77, y: 38, height: 30, action: gust }
-        - { character: triceratops, x: 74, y: 94, height: 34 }
-        - { character: duckbill, x: 17, y: 95, height: 24, flip: true }
+        - { character: longneck, pose: /assets/pie-pequeno/poses/think.webp, x: 39, y: 84, height: 62, depth: 0.32, drift: [-2, -7], action: lean }
+        - { character: flyer, pose: /assets/pie-pequeno/poses/headwind.webp, x: 77, y: 30, height: 22, depth: 0.7, drift: [-6, 11], action: gust }
+        - { character: triceratops, pose: /assets/pie-pequeno/poses/tired.webp, x: 72, y: 93, height: 32, depth: 0.68, drift: [3, -5] }
+        - { character: duckbill, pose: /assets/pie-pequeno/poses/sad.webp, x: 17, y: 96, height: 27, depth: 0.96, drift: [2, -2] }
       foreground: /assets/pie-pequeno/cover/layer-3-dusk.webp
   - id: "scene-09"
+    emotion: Resolve
+    interaction: { effect: climb, label: "Subir juntos" }
     label: "La cadena de amistad"
     timeOfDay: "dusk"
     scrubSpeed: 1.05
@@ -200,19 +228,22 @@ scenes:
     copyAlign: "left"
     transition: "trunk-wipe"
     placeholderMotif: "friendship-chain"
+    ambience: "/assets/pie-pequeno/audio/hill.mp3"
     highlightSfx: "/assets/pie-pequeno/audio/scene-09-cue.mp3"
     highlightLabel: "Cadena de amigos"
     layers:
       far: "/assets/pie-pequeno/scene-09/layer-0.webp"
       mid: particles
       subject:
-        - { character: longneck, x: 73, y: 67, height: 55, flip: true }
-        - { character: triceratops, x: 53, y: 78, height: 34, flip: true }
-        - { character: duckbill, x: 36, y: 85, height: 28, flip: true }
-        - { character: stegosaurus, x: 19, y: 94, height: 26, flip: true, action: hop }
-        - { character: flyer, x: 25, y: 53, height: 21 }
+        - { character: longneck, pose: /assets/pie-pequeno/poses/lead.webp, x: 78, y: 64, height: 51, depth: 0.28, drift: [3, -6], action: climb }
+        - { character: triceratops, pose: /assets/pie-pequeno/poses/climb.webp, x: 53.4, y: 83, height: 35, depth: 0.42, drift: [3, -6.5], action: climb }
+        - { character: duckbill, pose: /assets/pie-pequeno/poses/reach.webp, x: 36.5, y: 99, height: 26, depth: 0.56, drift: [3, -7], action: climb }
+        - { character: stegosaurus, pose: /assets/pie-pequeno/poses/leap.webp, x: 15, y: 94, height: 25, depth: 0.92, drift: [4, -8], action: hop }
+        - { character: flyer, pose: /assets/pie-pequeno/poses/scout.webp, x: 22, y: 38, height: 20, depth: 0.15, drift: [14, 6], action: soar }
       foreground: /assets/pie-pequeno/cover/layer-3-dusk.webp
   - id: "scene-10"
+    emotion: Wonder
+    interaction: { effect: golden-leaves, label: "Lluvia de hojas" }
     label: "El Gran Árbol Dorado"
     timeOfDay: "dusk"
     scrubSpeed: 0.9
@@ -221,19 +252,22 @@ scenes:
     transition: "golden-reveal"
     portraitFocus: 86
     placeholderMotif: "golden-tree"
+    ambience: "/assets/pie-pequeno/audio/clearing.mp3"
     highlightSfx: "/assets/pie-pequeno/audio/scene-10-cue.mp3"
     highlightLabel: "Destello dorado"
     layers:
       far: /assets/pie-pequeno/scene-10/layer-0.webp
-      mid: particles
+      mid: golden-leaves
       subject:
-        - { character: longneck, x: 38, y: 88, height: 51, flip: true }
-        - { character: flyer, x: 19, y: 50, height: 19 }
-        - { character: triceratops, x: 69, y: 90, height: 31, flip: true }
-        - { character: stegosaurus, x: 24, y: 94, height: 23, flip: true }
-        - { character: duckbill, x: 51, y: 96, height: 22, flip: true }
+        - { character: longneck, pose: /assets/pie-pequeno/scene-10/longneck.webp, x: 23, y: 85, height: 68, depth: 0.16, drift: [2, -6] }
+        - { character: flyer, x: 81, y: 35, height: 21, depth: 0.4, drift: [-13, 8] }
+        - { character: triceratops, pose: /assets/pie-pequeno/scene-10/triceratops.webp, x: 81, y: 87, height: 41, depth: 0.55, drift: [-2, -4] }
+        - { character: stegosaurus, pose: /assets/pie-pequeno/scene-10/stegosaurus.webp, x: 38, y: 99, height: 31, depth: 0.75, drift: [-3, -2] }
+        - { character: duckbill, pose: /assets/pie-pequeno/scene-10/duckbill.webp, x: 63, y: 97, height: 32, depth: 0.99, drift: [1, -7] }
       foreground: /assets/pie-pequeno/cover/layer-3-dusk.webp
   - id: "scene-11"
+    emotion: Gratitude
+    interaction: { effect: fireflies, label: "Llamar luciérnagas" }
     label: "De regreso con Sabio"
     timeOfDay: "night"
     portraitFocus: 91
@@ -242,18 +276,21 @@ scenes:
     copyAlign: "left"
     transition: "sky-pan"
     placeholderMotif: "valley-return"
+    ambience: "/assets/pie-pequeno/audio/night.mp3"
     highlightSfx: "/assets/pie-pequeno/audio/scene-11-cue.mp3"
     highlightLabel: "Noche en el valle"
     layers:
       far: "/assets/pie-pequeno/scene-11/layer-0.webp"
       mid: particles
       subject:
-        - { character: elder, x: 32, y: 80, height: 72, flip: true }
-        - { character: longneck, x: 70, y: 88, height: 54 }
-        - { character: triceratops, x: 49, y: 96, height: 34 }
-        - { character: stegosaurus, x: 81, y: 96, height: 24 }
+        - { character: elder, pose: /assets/pie-pequeno/poses/welcome.webp, x: 27, y: 80, height: 78, depth: 0.12, drift: [-1, -4], action: lean }
+        - { character: longneck, pose: /assets/pie-pequeno/poses/listen.webp, x: 72, y: 85, height: 57, depth: 0.41, drift: [-3, -6], action: nod, flip: true }
+        - { character: triceratops, pose: /assets/pie-pequeno/poses/laugh.webp, x: 47, y: 96, height: 34, depth: 0.75, drift: [3, -2] }
+        - { character: stegosaurus, pose: /assets/pie-pequeno/scene-10/stegosaurus.webp, x: 78, y: 99, height: 25, depth: 0.94, drift: [-2, -2], flip: true }
       foreground: /assets/pie-pequeno/cover/layer-3-night.webp
   - id: "scene-12"
+    emotion: Affection
+    interaction: { effect: constellation, label: "Unir las estrellas" }
     label: "La verdadera magia"
     timeOfDay: "night"
     portraitFocus: 91
@@ -262,17 +299,18 @@ scenes:
     copyAlign: "left"
     transition: "sky-pan"
     placeholderMotif: "starry-finale"
+    ambience: "/assets/pie-pequeno/audio/night.mp3"
     highlightSfx: "/assets/pie-pequeno/audio/scene-12-cue.mp3"
     highlightLabel: "Final estrellado"
     layers:
       far: "/assets/pie-pequeno/scene-12/layer-0.webp"
       mid: particles
       subject:
-        - { character: longneck, x: 50, y: 83, height: 68 }
-        - { character: flyer, x: 16, y: 36, height: 24 }
-        - { character: stegosaurus, x: 80, y: 91, height: 31 }
-        - { character: triceratops, x: 24, y: 93, height: 36, flip: true }
-        - { character: duckbill, x: 54, y: 97, height: 31, action: hop }
+        - { character: longneck, pose: /assets/pie-pequeno/poses/affection.webp, x: 56, y: 76, height: 64, depth: 0.15, drift: [2, -5], action: nod }
+        - { character: flyer, x: 16, y: 37, height: 19, depth: 0.37, drift: [0, 4] }
+        - { character: triceratops, pose: /assets/pie-pequeno/poses/laugh.webp, x: 20, y: 92, height: 42, depth: 0.52, drift: [4, -4] }
+        - { character: stegosaurus, pose: /assets/pie-pequeno/poses/rest.webp, x: 78, y: 96, height: 30, depth: 0.77, drift: [0, -3] }
+        - { character: duckbill, pose: /assets/pie-pequeno/poses/skip.webp, x: 48, y: 99, height: 30, depth: 0.98, drift: [0, -2], action: hop }
       foreground: /assets/pie-pequeno/cover/layer-3-night.webp
 ---
 

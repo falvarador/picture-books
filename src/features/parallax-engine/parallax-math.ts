@@ -13,9 +13,17 @@ export interface LayerMotionOutput {
   scale: number;
 }
 
-export interface ActorDepthOffset {
-  tx: number;
-  ty: number;
+export interface ActorMotion {
+  depth: number;
+  dx: number;
+  dy: number;
+  flying: boolean;
+}
+
+export interface ViewPosition {
+  x: number;
+  y: number;
+  progress: number;
 }
 
 export interface SceneTransitionState {
@@ -100,24 +108,35 @@ export function computeLayerMotion(input: LayerMotionInput): LayerMotionOutput {
   };
 }
 
-/**
- * Computes differential 2.5D depth offsets per character sprite based on vertical ground placement.
- */
-export function computeActorDepthOffset(
-  footYPercent: number,
-  flying: boolean,
-  progress: number,
-  pointerX: number,
-  pointerY: number,
-  reducedMotion: boolean
-): ActorDepthOffset {
-  if (reducedMotion) return { tx: 0, ty: 0 };
-
-  const depthFactor = flying ? 1.25 : clamp((footYPercent - 62) / 36, 0.15, 1.15);
-  const travel = clamp(progress, 0, 1);
+/** Each sprite follows the camera independently. Time is in milliseconds. */
+export function followCamera(
+  current: ViewPosition, target: ViewPosition, actor: ActorMotion, elapsed: number
+): ViewPosition {
+  const timeConstant = actor.flying ? 80 : 265 - 178 * actor.depth;
+  const amount = 1 - Math.exp(-elapsed / timeConstant);
+  const follow = (a: number, b: number) => Math.abs(a - b) < 0.002 ? b : lerp(a, b, amount);
   return {
-    tx: pointerX * depthFactor * 9,
-    ty: pointerY * depthFactor * 5 - travel * depthFactor * 10,
+    x: follow(current.x, target.x),
+    y: follow(current.y, target.y),
+    progress: follow(current.progress, target.progress),
+  };
+}
+
+/** Offsets use percentages of the cast frame. Scale about the feet, never the screen center. */
+export function computeActorMotion(
+  { depth, dx, dy, flying }: ActorMotion,
+  { x, y, progress }: ViewPosition,
+  reducedMotion: boolean
+): LayerMotionOutput {
+  if (reducedMotion) return { tx: 0, ty: 0, scale: 1 };
+  const t = smoothstep(progress);
+  // A camera pan moves near and far figures in opposite directions around the focal plane.
+  const pan = flying ? 5 : (depth - 0.46) * 6;
+  const arc = flying ? 5 * Math.sin(Math.PI * t) : 0;
+  return {
+    tx: x * pan + dx * t,
+    ty: y * pan * (flying ? .78 : .48) + dy * t - arc,
+    scale: 1 + t * (depth - .23) * .095,
   };
 }
 

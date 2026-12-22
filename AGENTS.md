@@ -29,7 +29,7 @@ Consult these guides before working on related tasks:
 Interactive multi-story **2.5D Diorama Children's Storybook Collection** built with **Astro 7 Static SSG (`output: 'static'`)**. Readers scroll through `100dvh` pinned illustrated scenes with 4 depth layers (`data-depth`: `0.15`, `0.45`, `0.80`, `1.25`), pointer micro-parallax, dynamic `timeOfDay` color grading, and subtle voice-first **Lyria 4** sound cues.
 
 ### 2. Tech Stack & Strict Prohibitions
-- **Zero external CSS or JS frameworks/libraries:** Do NOT install or import Tailwind, Bootstrap, React, Vue, Alpine, GSAP, or third-party animation/audio packages.
+- **Three.js is allowed for 3D scenes:** Use `three`, its official addons and the development-only `@types/three` declarations. Load the renderer only on pages that need it. Keep a usable static illustration when WebGL is unavailable. Other external CSS and JS frameworks and libraries, including Tailwind, Bootstrap, React, Vue, Alpine, GSAP and separate animation/audio packages, remain prohibited.
 - **English-only codebase:** All file names, routes (`/stories/[slug]`), CSS custom properties, classes, custom element tag names (`<story-book>`, `<story-scene>`, `<story-audio>`, `<story-nav>`, `<story-card>`), TypeScript/JS identifiers, YAML frontmatter keys, and comments must be strictly in English.
 - **Story narration language:** Preserve story narration verbatim in `src/content/stories/<slug>.md` (e.g., Spanish in `pie-pequeno.md`).
 - **Light DOM Web Components only:** Never attach Shadow DOM (`attachShadow`). Components must render in Light DOM so `@layer` CSS and parallax utilities target `.layer` directly.
@@ -38,6 +38,7 @@ Interactive multi-story **2.5D Diorama Children's Storybook Collection** built w
 - `src/features/catalog/` — Storybook shelf (`/`) and interactive preview cards (`StoryShelf.astro`, `StoryCard.astro`).
 - `src/features/story-reader/` — Full diorama reader (`StoryBook.astro`, `StoryScene.astro`, `StoryNav.astro`, `StoryAudio.astro`, `ScenePlaceholderArt.astro`).
 - `src/features/parallax-engine/` — Pure TypeScript scroll/pointer/reduced-motion math (`parallax-math.ts`).
+- `src/features/forest-3d/` — Three.js character, forest, camera and interaction prototype at `/forest-3d/`. The four-layer contract applies to the 2.5D reader. The prototype uses 3D geometry and camera motion.
 - `src/content/stories/` — Story Markdown files with typed frontmatter and `## scene-XX` sections.
 - `src/content.config.ts` — Astro 7 Content Collections schema (`defineCollection` + `glob` from `astro/loaders` + `z` from `astro/zod`; do **not** use legacy `src/content/config.ts`).
 - `src/shared/` — Global `@layer` tokens/reset/view-transitions (`src/shared/styles/*`), `BaseLayout.astro`, and `markdown-scenes.ts`.
@@ -47,7 +48,7 @@ Interactive multi-story **2.5D Diorama Children's Storybook Collection** built w
 - Co-locate semantic HTML, `<style>`, and `<script>` inside each `.astro` file.
 - CSS layers order: `@layer reset, tokens, base, layout, components, utilities;`. Use CSS Nesting, `@container`, `oklch()`, `light-dark()`, `clamp()`, `100dvh`, `@property` color registration, and `@supports ((animation-timeline: view()) and (animation-range: entry))` progressive enhancement.
 - Cross-document View Transitions: `@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }` with matching `view-transition-name: story-cover-<slug>` and `story-title-<slug>`.
-- GPU-only animations: animate `transform` (`translate3d`, `scale`) and `opacity` only. Never animate `filter: blur()` or `box-shadow` during scroll. Always honor `prefers-reduced-motion: reduce`.
+- DOM animations use `transform` (`translate3d`, `scale`) and `opacity` only. Never animate `filter: blur()` or `box-shadow` during scroll. Three.js may animate geometry, materials, lighting and cameras in WebGL. Always honor `prefers-reduced-motion: reduce`.
 
 ### 5. `timeOfDay` Theme Contract & Voice-First Lyria 4 Audio
 - Every scene specifies `timeOfDay: 'dawn' | 'day' | 'dusk' | 'night'`. Setting `data-time-of-day` transitions sky gradients, ambient tint, vignette, narration card surface, text contrast, and particle glow.

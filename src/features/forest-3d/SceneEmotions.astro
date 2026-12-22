@@ -1,0 +1,82 @@
+---
+import { getEntry } from 'astro:content';
+import { emotions } from '../character-model/emotions';
+import { parseStoryMarkdownScenes } from '../../shared/utils/markdown-scenes';
+import { withBase } from '../../shared/utils/public-asset';
+
+const story = await getEntry('stories','pie-pequeno');
+if (!story) throw new Error('Missing longneck story');
+const paragraphs = parseStoryMarkdownScenes(story.body ?? '');
+const scenes = story.data.scenes.filter(scene=>scene.emotion);
+---
+<section class="moments" id="moments" aria-label="Emociones del cuento" hidden>
+  <div class="bar">
+    <select aria-label="Escena del cuento">
+      {scenes.map((scene,i)=><option value={scene.id}>{i+1}. {scene.label}</option>)}
+    </select>
+    <button data-action="exit" aria-label="Volver al bosque" title="Volver al bosque">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div aria-live="polite">
+    {scenes.map((scene,i)=>(
+      <article data-scene={scene.id} data-emotion={scene.emotion} data-light={scene.timeOfDay} hidden>
+        <h2>{emotions[scene.emotion!]} <small>{i+1} / {scenes.length}</small></h2>
+        <div class="copy" tabindex="0">
+          {paragraphs.get(scene.id)?.map(line=><p set:html={line}/>)}
+        </div>
+        <a href={withBase('/stories/'+story.data.slug+'/#'+scene.id)}>
+          {scene.layers.mid === 'golden-leaves' ? 'Ver en 2.5D ↗' : 'Leer esta escena ↗'}
+        </a>
+      </article>
+    ))}
+  </div>
+  <div class="navigation">
+    <button data-action="previous" aria-label="Escena anterior">
+      <svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+    </button>
+    <button data-action="replay" aria-label="Repetir expresión" title="Repetir expresión">
+      <svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg>
+    </button>
+    <button data-action="next" aria-label="Escena siguiente">
+      <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+    </button>
+  </div>
+</section>
+<style>
+  @layer components {
+    .moments {
+      position:absolute; bottom:max(.85rem,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
+      width:min(44rem,94vw); background:#fffaeaf7; border:2px solid #ffe6ad;
+      color:#283e2c; box-shadow:0 7px 30px #08160faa; border-radius:1.65rem;
+      padding:.48rem clamp(.9rem,2vw,1.5rem) .8rem;
+    }
+    .bar, .navigation, h2 {display:flex; align-items:center; justify-content:space-between; gap:.35rem;}
+    .bar {border-bottom:1px solid #ad955f65;}
+    select {min-width:0; max-width:calc(100% - 3rem); font:850 .95rem var(--font-body); color:#74512c; cursor:pointer; border:none; background:transparent; padding:.4rem .15rem;}
+    button {background:#234532; color:#fff8dc; border:0; border-radius:50%; display:grid; place-items:center; width:2.6rem; height:2.6rem;}
+    button:hover {background:#426549;}
+    button[data-action='exit'] {color:inherit; background:none; width:2.35rem; height:2.35rem;}
+    button[data-action='next'] {color:#35290f; background:#ffd371;}
+    svg {width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.2;}
+    h2 {font-size:clamp(1.2rem,3.2dvh,1.8rem);margin:.45rem 0;}
+    small {font:800 .85rem var(--font-body);color:#77522f;white-space:nowrap;}
+    .copy {max-height:5lh;overflow:auto; font-size:clamp(.97rem,2.05dvh,1.1rem);line-height:1.45; font-weight:640;overscroll-behavior:contain;scrollbar-width:thin;}
+    @media (min-height:47rem) and (max-width:41rem) { .copy {max-height:8lh;} }
+    @media (max-height:43rem) { .copy {max-height:4lh;} }
+    article a {display:inline-flex; align-items:center; min-height:2.65rem; margin-top:.6rem; font-size:.9rem; font-weight:900; color:#34573c; text-underline-offset:3px;}
+    .navigation {position:absolute; right:1rem; bottom:.8rem;}
+    :global([data-still]) button[data-action='replay'] {display:none;}
+    @media(max-height:34rem) and (orientation:landscape) {
+      .moments {left:auto;right:2vw;transform:none; width:46vw;bottom:3dvh;padding:.3rem .8rem;}
+      .copy {max-height:4lh;font-size:.9rem;}
+      .navigation {bottom:.3rem;}
+      h2 {font-size:1.1rem;}
+    }
+    @media(max-width:24rem),(max-height:34rem) {
+      .navigation {right:.6rem;gap:.2rem;}
+      button {width:2.25rem;height:2.25rem;}
+      article a {font-size:.77rem;}
+    }
+  }
+</style>

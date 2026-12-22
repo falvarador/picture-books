@@ -1,0 +1,144 @@
+---
+interface Props {
+  character: string;
+  src: string;
+  action?: string;
+  eager: boolean;
+}
+const { character, src, action, eager } = Astro.props;
+const wings = character === 'flyer' && src.endsWith('/cast/flyer.webp');
+const blink = src.endsWith('/scene-10/longneck.webp');
+const loading = eager ? 'eager' : 'lazy';
+---
+<span data-role={character} data-action={action} class:list={["pose", { wings }]}>
+  {wings && (
+    <>
+      <img class="wing left" src={src} alt="" loading={loading} />
+      <img class="wing right" src={src} alt="" loading={loading} />
+    </>
+  )}
+  <img class="body" src={src} alt="" loading={loading} />
+  {blink && (
+    <svg viewBox="0 0 437 501" class="blink" aria-hidden="true">
+      <path fill="#ce8a47" d="M330 66Q317 39 338 31Q356 26 365 56Q344 56 330 66M381 19Q390 16 395 31Q384 33 381 19"/>
+      <path stroke="#56260e" stroke-width="4" stroke-linecap="round" fill="none" d="M329 53Q346 60 361 44M385 24l6 4"/>
+    </svg>
+  )}
+</span>
+
+<style>
+  @layer components {
+    .pose {
+      display: block;
+      position: relative;
+      height: 100%;
+      transform-origin: 55% 97%;
+    }
+    [data-role="elder"] { --breath: 5.8s; }
+    [data-role="triceratops"] { --breath: 3.7s; }
+    [data-role="duckbill"] { --breath: 2.4s; }
+    [data-role="stegosaurus"] { --breath: 3s; }
+    .body, .wing {
+      height: 100%;
+      width: auto;
+      max-width: none;
+    }
+    .blink, .wing {
+      position: absolute;
+      inset: 0;
+    }
+    .blink { opacity: 0; }
+    /* Rotate each wing about its shoulder, with a small overlap beneath the body. */
+    .wings .body {
+      clip-path: polygon(32% 0, 68% 0, 68% 62%, 59% 64%, 59% 75%, 64% 85%, 64% 100%, 36% 100%, 36% 85%, 41% 75%, 41% 64%, 32% 62%);
+    }
+    .left {
+      clip-path: polygon(0 0, 34% 0, 34% 59%, 41% 61%, 41% 78%, 0 84%);
+      transform-origin: 41% 61%;
+    }
+    .right {
+      clip-path: polygon(100% 0, 66% 0, 66% 59%, 59% 61%, 59% 78%, 100% 84%);
+      transform-origin: 59% 61%;
+      --lift: 1;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      :global(story-diorama[data-visible]) {
+        & .pose { animation: inhale var(--breath, 4.6s) ease-in-out var(--delay) infinite alternate; }
+        & [data-action="nod"] { animation: nod 5.1s ease-in-out var(--delay) infinite; }
+        & [data-action="lean"] { animation: lean 4s ease-in-out var(--delay) infinite; }
+        & [data-action="stride"] { animation: stride 1.35s ease-in-out var(--delay) infinite; }
+        & [data-action="hop"] { animation: hop 3.6s ease-out var(--delay) infinite; }
+        & [data-action="climb"] { animation: climb 3s ease-in-out var(--delay) infinite; }
+        & [data-action="swim"] { animation: swim 2.6s ease-in-out infinite; }
+        & [data-action="push"] { animation: push 4s ease-in-out infinite; }
+        & [data-action="gust"] { animation: gust 4.9s ease-in-out infinite; }
+        & [data-action="soar"] { animation: soar 6s ease-in-out var(--delay) infinite; }
+        & .blink { animation: blink 6.8s linear infinite; }
+        & .wings { animation: circle 8s ease-in-out infinite; }
+        & .wing { animation: flap 1.35s ease-in-out infinite; }
+      }
+      :global(story-scene[data-gust]) .pose[data-role="duckbill"] {
+        animation: jump 1s .3s ease-out;
+      }
+    }
+    @keyframes inhale {
+      to { transform: scale(1.004, 1.016); }
+    }
+    @keyframes nod {
+      30%, 52% { transform: rotate(-3deg); }
+      40% { transform: rotate(.8deg); }
+    }
+    @keyframes lean {
+      45%, 57% { transform: rotate(4deg) translate3d(1%, 0, 0); }
+    }
+    @keyframes climb {
+      50% { transform: translate3d(1.1%, -2%, 0) rotate(-1.4deg); }
+    }
+    @keyframes stride {
+      25% { transform: translate3d(0, -4%, 0) rotate(1.4deg); }
+      70% { transform: translate3d(0, -2%, 0) rotate(-1.8deg); }
+    }
+    @keyframes hop {
+      8% { transform: scale(1.03, .94); }
+      19% { transform: translate3d(0, -21%, 0) rotate(-5deg); animation-timing-function: ease-in; }
+      31% { transform: scale(1.04, .95); }
+      42% { transform: none; }
+    }
+    @keyframes swim {
+      24% { transform: translate3d(-6%, -5%, 0) rotate(-5deg); }
+      46% { transform: translate3d(0, 5%, 0) rotate(2deg); }
+      72% { transform: translate3d(5%, -3%, 0) rotate(-2deg); }
+    }
+    @keyframes push {
+      23% { transform: translate3d(-2%, 0, 0) rotate(-2deg); }
+      36%, 55% { transform: translate3d(3%, 0, 0) rotate(1.5deg); }
+    }
+    @keyframes gust {
+      32% { transform: translate3d(14%, -17%, 0) rotate(-10deg); }
+      51% { transform: translate3d(-35%, 12%, 0) rotate(14deg); }
+      66% { transform: translate3d(-31%, 6%, 0) rotate(-4deg); }
+    }
+    @keyframes soar {
+      27% { transform: translate3d(9%, -19%, 0) rotate(-7deg); }
+      73% { transform: translate3d(-13%, 17%, 0) rotate(8deg); }
+    }
+    @keyframes blink {
+      0%, 43%, 47%, 90%, 94%, 100% { opacity: 0; }
+      44%, 46%, 91%, 93% { opacity: 1; }
+    }
+    @keyframes circle {
+      0%, 100% { transform: translate3d(10%, 2%, 0) rotate(7deg); }
+      33% { transform: translate3d(-18%, -36%, 0) rotate(-8deg); }
+      70% { transform: translate3d(-37%, 10%, 0) rotate(-3deg); }
+    }
+    @keyframes flap {
+      0%, 60%, 100% { transform: rotate(calc(-11deg * var(--lift, -1))); }
+      30% { transform: rotate(calc(21deg * var(--lift, -1))); }
+    }
+    @keyframes jump {
+      12% { transform: scale(1.04, .94); }
+      40% { transform: translate3d(0, -25%, 0) rotate(-5deg); animation-timing-function: ease-in; }
+      69% { transform: scale(1.03, .95); }
+    }
+  }
+</style>
