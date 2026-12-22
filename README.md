@@ -13,11 +13,18 @@ A multi-story collection of interactive web-based children's storybooks designed
 - **Voice-First Subtle Audio (Lyria 4):** Optional Web Audio API controller (`<story-audio>`) muted by default, wired for soft page-turn cues (`page-turn.mp3`) and brief per-scene accents (`scene-XX-cue.mp3`) kept at low gain so they never overpower a human narrator.
 - **Multi-Story Markdown Collection:** Stories live as typed Markdown entries in Astro Content Collections, making it easy to add new volumes without touching reader code.
 - **Native View Transitions API:** Seamless transitions from the storybook shelf (`/`) to each story reader (`/stories/[slug]`), with graceful degradation and `prefers-reduced-motion` support.
-- **Zero External CSS/JS Libraries:** Built entirely with native modern browser standards—no Tailwind, no SPA frameworks, no Shadow DOM, and no third-party animation packages.
+- **3D preview:** Open `/forest-3d/` from the character gallery to walk, turn, zoom in and trigger a greeting or butterfly visit. Choose Emociones to see the 12 story reactions. Each illustrated scene links to the matching reaction. The library and reader stay independent of Three.js.
+- **Character review:** Open `/character/` to compare the [Blender study](art/longneck/README.md) with its illustrated sheet. The viewer supports four angles, face detail, free rotation and four animation loops.
+- **Golden tree comparison** — Open `/stories/pie-pequeno/#scene-10` and tap the canopy or the leaf button. The 3D link opens the corresponding expression in `/forest-3d/#scene-10`. Each actor can specify an optional `pose` image in Markdown. The `golden-leaves` middle layer pairs the [wonder poses](art/golden-tree/README.md) with falling leaves and character animation.
+- **Independent character motion** — The [story poses](art/story-poses/README.md) use the same four depth planes as the cover. In each `subject` entry, `x` and `y` anchor the feet in the cast frame, and `height` sets the sprite height. All three use percentages. Set `depth` from 0 (far) to 1 (near) to control pointer direction, response time and zoom. Set `drift: [x, y]` for the scroll displacement in percentage points of the frame, positive right and down. The optional `action` animates the pose inside that moving frame. Run `node --test tools/check-parallax.mjs` to check the camera math.
 
 ---
 
 ## Tech Stack & Architecture
+
+Scenes with a cast can opt into an interactive moment in Markdown. For example, `interaction: { effect: splash, label: "Salpicar con Pato" }` adds a button and enables taps on the illustration. The [icon map](src/features/story-reader/effect-icons.ts) defines the supported names. [Scene effects](src/features/story-reader/scene-effects.ts) use the Web Animations API, while the golden tree uses its existing CSS leaf shower. All effects respect pause and reduced motion. See the [twelve scenes in action](art/story-poses/effects.jpg).
+
+The preview in `src/features/forest-3d/` loads the animated Blender export through `src/features/character-model/loader.ts` and projects the original forest painting onto a curved stage. Three.js handles the animated mesh, camera, lighting and foreground plants. Blender is only needed to regenerate the model. The preview falls back to an illustration without WebGL 2. A character's optional `previewPath` links to its preview page.
 
 - **Framework:** [Astro](https://astro.build/) (`output: 'static'` SSG)
 - **Architecture:** **Vertical Slice Architecture (VSA)** with co-located HTML, `<style>`, and `<script>` inside `.astro` files

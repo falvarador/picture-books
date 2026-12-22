@@ -6,6 +6,7 @@ import ReadingTools from '../../shared/ReadingTools.astro';
 import StoryAudio from './StoryAudio.astro';
 import StoryNav from './StoryNav.astro';
 import StoryScene from './StoryScene.astro';
+import EffectArt from './EffectArt.astro';
 
 interface Props {
   story: CollectionEntry<'stories'>;
@@ -14,9 +15,10 @@ interface Props {
 
 const { story: {data}, sceneParagraphs } = Astro.props;
 const pageTurn = publicAsset(data.pageTurnSfx);
-const hasAudio = pageTurn || data.scenes.some(s => publicAsset(s.highlightSfx));
+const hasAudio = pageTurn || data.scenes.some(s => publicAsset(s.ambience) || publicAsset(s.highlightSfx));
 ---
 <story-book data-time-of-day={data.scenes[0].timeOfDay}>
+  {data.scenes.some((scene) => scene.interaction) && <EffectArt />}
   <header>
     <a href={withBase('/')} class="tool back" aria-label="Volver a la biblioteca">
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
@@ -159,10 +161,10 @@ const hasAudio = pageTurn || data.scenes.some(s => publicAsset(s.highlightSfx));
       if (index === this.index) return;
       const isInitial = this.index === -1;
       this.index = index;
-      const { timeOfDay, highlightSfx } = this.scenes[index].dataset;
+      const { timeOfDay, ambience, highlightSfx } = this.scenes[index].dataset;
       this.dataset.timeOfDay = timeOfDay;
       document.dispatchEvent(new CustomEvent('story:scene-change', {
-        detail: {activeIndex: index, total: this.scenes.length, timeOfDay, highlightSfx, isInitial},
+        detail: {activeIndex: index, total: this.scenes.length, timeOfDay, ambience, highlightSfx, isInitial},
       }));
     }
 

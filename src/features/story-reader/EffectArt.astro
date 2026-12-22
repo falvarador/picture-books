@@ -1,0 +1,66 @@
+<!-- Reusable artwork, centered at the origin in the same coordinate system as the cast. -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
+  <defs>
+    <radialGradient id="warm-glow">
+      <stop stop-color="#fffde3" stop-opacity=".95"/>
+      <stop offset=".32" stop-color="#ffe66f" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#ffc036" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun-shaft" x2="0" y2="1">
+      <stop stop-color="#fffed3" stop-opacity="0"/>
+      <stop offset=".32" stop-color="#fffed3" stop-opacity=".86"/>
+      <stop offset="1" stop-color="#fff9a1" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="leaf-wash" x2=".4" y2="1">
+      <stop stop-color="#ecf980"/><stop offset=".5" stop-color="#91c441"/><stop offset="1" stop-color="#387844"/>
+    </linearGradient>
+    <linearGradient id="stone-wash" x2=".4" y2="1">
+      <stop stop-color="#f2d999"/><stop offset=".5" stop-color="#b29872"/><stop offset="1" stop-color="#695e55"/>
+    </linearGradient>
+    <g id="fx-star">
+      <circle r="52" fill="url(#warm-glow)"/>
+      <path d="M0-31Q3-3 24 0Q3 3 0 31Q-3 3-24 0Q-3-3 0-31" fill="#fffde1" stroke="#ffd759" stroke-width="1.5"/>
+    </g>
+    <g id="fx-heart">
+      <circle r="72" fill="url(#warm-glow)"/>
+      <path d="M0 36C-82-11-26-54 0-21C26-54 82-11 0 36Z" fill="#f46a50" stroke="#ffeb98" stroke-width="4"/>
+      <path d="M-28-12Q-24-24-14-20" stroke="#fff8da" stroke-width="7" stroke-linecap="round" fill="none"/>
+    </g>
+    <g id="fx-butterfly" stroke="#803c24" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M0 1Q-29-52-45-29Q-51-10-24 1C-53 14-18 45 0 7C18 45 53 14 24 1Q51-10 45-29Q29-52 0 1Z" fill="#ffb53b"/>
+      <path d="M0 6Q-22-26-35-24Q-34-8-6 3Q-34 6-21 17Q-13 21 0 6M0 6Q22-26 35-24Q34-8 6 3Q34 6 21 17Q13 21 0 6" fill="#ea6c30" stroke="none"/>
+      <ellipse rx="4" ry="14" fill="#67261d"/>
+      <path d="M0-8L-9-22M0-8L9-22" fill="none"/>
+      <g fill="#fff8c3" stroke="none"><circle cx="-35" cy="-20" r="4"/><circle cx="35" cy="-20" r="4"/></g>
+    </g>
+    <path id="fx-ray" d="M-19-570H19L102 395H-102Z" fill="url(#sun-shaft)"/>
+    <g id="fx-drop">
+      <path d="M0-22C-5-10-21 4-10 14C0 24 16 14 12 2Z" fill="#56cfe6" stroke="#ebffff" stroke-width="3"/>
+      <path d="M-5-1Q-9 6-5 9" stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </g>
+    <g id="fx-ripple" fill="none" stroke-linecap="round">
+      <ellipse rx="85" ry="17" stroke="#75d6d8" stroke-width="8"/>
+      <path d="M-79 5Q-52 23 31 15M84 0Q79-16 12-16" stroke="#fff" stroke-width="4"/>
+    </g>
+    <g id="fx-stone" stroke-linejoin="round">
+      <path d="M-76 4L-60-21L-12-32L51-23L73-2L68 20L25 31L-39 28L-71 19Z" fill="#615548" stroke="#4d4234" stroke-width="3"/>
+      <path d="M-75 4L-59-21L-12-32L51-23L73-2L34 13L-37 14Z" fill="url(#stone-wash)" stroke="#ffe6a4" stroke-width="3"/>
+      <path d="M-58-14L-18-24L23-19L-9-11ZM-38 16L-37 25L26 28L28 15Z" fill="#fff4c9" opacity=".5"/>
+      <path d="M27-25L15-10L29-7L16 4M-48 15L-56 22" stroke="#675f50" stroke-width="3" fill="none"/>
+      <path d="M-72 3L-58-10L-35-6L-44 1L-26 9L-56 6L-63 14Z" fill="#94a052"/>
+    </g>
+    <g id="fx-leaf">
+      <path d="M-79 15C-56-43 5-54 83-24C40 34-12 63-79 15Z" fill="url(#leaf-wash)" stroke="#43662e" stroke-width="3"/>
+      <path d="M-76 16Q21 5 80-22Q5 65-76 16" fill="#487931" opacity=".43"/>
+      <path d="M-92 21Q-3 6 69-20M-50 13L-25-22M-16 6L18-31M8 0L43-24M-49 13L-18 32M-19 7L12 24M11-1L40 8" stroke="#eeed96" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <path id="fx-twig" d="M-43 14L-11-4L-20-25L-9-19L0-8L39-20L34-11L43-9L7 2L16 13L7 21L-4 6L-33 23Z" fill="#ab6232" stroke="#683f23" stroke-width="3"/>
+    <path id="fx-wind" d="M-191 12C-124 10-60-34-26-16C29 12-42 42-43 8C-44-21 22-8 50 0Q99 16 186-7" fill="none" stroke="#fffadd" stroke-width="5" stroke-linecap="round"/>
+    <g id="fx-firefly">
+      <circle r="64" fill="url(#warm-glow)"/>
+      <path d="M0-8C-44-53-34 3 0-8C34 3 44-53 0-8" fill="#ffffdd" fill-opacity=".78" stroke="#f7ebaa" stroke-width="2"/>
+      <circle cy="-10" r="7" fill="#63471b"/>
+      <ellipse cy="4" rx="10" ry="13" fill="#fff98b" stroke="#fff" stroke-width="3"/>
+    </g>
+  </defs>
+</svg>

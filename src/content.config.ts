@@ -1,18 +1,28 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { emotions, type Emotion } from './features/character-model/emotions';
+import { effectIcons, type Effect } from './features/story-reader/effect-icons';
 
 const subject = z.union([z.string(), z.array(z.object({
   character: z.string(),
+  pose: z.string().optional(),
   x: z.number().min(0).max(100),
   y: z.number().min(0).max(100),
   height: z.number().positive().max(100),
   flip: z.boolean().optional(),
-  action: z.enum(['hop', 'push', 'gust']).optional(),
+  depth: z.number().min(0).max(1).optional(),
+  drift: z.tuple([z.number().min(-30).max(30), z.number().min(-30).max(30)]).optional(),
+  action: z.enum(['hop', 'push', 'gust', 'stride', 'swim', 'nod', 'lean', 'climb', 'soar']).optional(),
 })).min(1)]);
 
 const sceneSchema = z.object({
   id: z.string(),
+  emotion: z.enum(Object.keys(emotions) as [Emotion,...Emotion[]]).optional(),
+  interaction: z.object({
+    effect: z.enum(Object.keys(effectIcons) as [Effect, ...Effect[]]),
+    label: z.string().min(1),
+  }).optional(),
   label: z.string(),
   timeOfDay: z.enum(['dawn', 'day', 'dusk', 'night']),
   scrubSpeed: z.number().min(0.5).max(2).default(1),
@@ -23,6 +33,7 @@ const sceneSchema = z.object({
     .default('sky-pan'),
   portraitFocus: z.number().min(0).max(100).optional(),
   placeholderMotif: z.string(),
+  ambience: z.string().optional(),
   highlightSfx: z.string().optional(),
   highlightLabel: z.string().optional(),
   layers: z.object({
@@ -49,6 +60,7 @@ const stories = defineCollection({
       name: z.string(),
       image: z.string(),
       bio: z.string(),
+      previewPath: z.string().regex(/^\/[a-z0-9-]+\/$/).optional(),
       flying: z.boolean().optional(),
     })).optional(),
     coverLayers: z

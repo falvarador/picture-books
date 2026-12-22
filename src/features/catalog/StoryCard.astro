@@ -95,8 +95,13 @@ const path = withBase(`/stories/${data.slug}/`);
   {characters.length > 0 && <dialog class="friends" aria-label="Personajes del cuento">
     <form method="dialog"><button aria-label="Cerrar">×</button></form>
     <h2>Los personajes</h2>
-    <ul>{characters.map(({image,name,bio}) => (
-      <li><img src={publicAsset(image) ?? withBase(image)} alt="" loading="lazy"/><h3>{name}</h3><p>{bio}</p></li>
+    <ul>{characters.map(({image,name,bio,previewPath}) => (
+      <li>
+        <img src={publicAsset(image) ?? withBase(image)} alt="" loading="lazy"/>
+        <h3>{name}</h3>
+        <p>{bio}</p>
+        {previewPath && <a class="preview" href={withBase(previewPath)} aria-label={`Ver a ${name} en 3D`}>Ver en 3D</a>}
+      </li>
     ))}</ul>
   </dialog>}
   {stories.length > 1 && <dialog class="library" aria-label="Biblioteca">
@@ -267,6 +272,18 @@ const path = withBase(`/stories/${data.slug}/`);
         width: 42px; height: 42px; border: 0; border-radius: 50%; line-height: 1;
       }
       & a { display: block; padding: 1em; }
+      & .preview {
+        display: inline-block;
+        margin-top: .5rem;
+        padding: .55rem 1.1rem;
+        border-radius: 2rem;
+        font-size: 1rem;
+        font-weight: 850;
+        text-decoration: none;
+        background: #234732;
+        color: #ffdf8c;
+        &:hover { background: #326947; }
+      }
       & ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem 1rem; margin-top: 2rem; }
       & img { margin: auto auto .6rem; height: min(16dvh, 9rem); object-fit: contain; }
       & p { font-size: 1rem; line-height: 1.35; margin-top: .3rem; }

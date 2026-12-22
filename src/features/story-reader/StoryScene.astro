@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { effectIcons } from './effect-icons';
 import Diorama from './Diorama.astro';
 import TransitionWipe from './TransitionWipe.astro';
 import { publicAsset, withBase } from '../../shared/utils/public-asset';
@@ -12,7 +13,9 @@ interface Props {
 
 const { data, index, paragraphsHtml } = Astro.props;
 const scene = data.scenes[index];
+const preview = data.characters?.longneck?.previewPath;
 const cue = publicAsset(scene.highlightSfx);
+const { interaction } = scene;
 ---
 <story-scene
   id={scene.id}
@@ -21,6 +24,9 @@ const cue = publicAsset(scene.highlightSfx);
   data-copy-align={scene.copyAlign}
   data-transition={scene.transition}
   data-highlight-sfx={cue}
+  data-ambience={publicAsset(scene.ambience)}
+  data-effect={interaction?.effect}
+  class:list={{ illustrated: Array.isArray(scene.layers.subject) }}
   aria-label={`Escena ${index + 1}: ${scene.label}`}
 >
   <div class="stage">
@@ -36,7 +42,24 @@ const cue = publicAsset(scene.highlightSfx);
       {paragraphsHtml.map((html) => (
         <p set:html={html} />
       ))}
-      {cue && scene.highlightLabel && <button type="button">{scene.highlightLabel}</button>}
+      {!interaction && cue && scene.highlightLabel && <button type="button" data-cue>{scene.highlightLabel}</button>}
+      {interaction && (
+        <div class="magic">
+          <button type="button" data-play>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d={effectIcons[interaction.effect]} fill-rule="evenodd"/>
+              <path d="M5 0Q5 4 9 4Q5 4 5 8Q5 4 1 4Q5 4 5 0"/>
+            </svg>
+            {interaction.label}
+          </button>
+          {preview && scene.emotion && <a href={withBase(preview)+'#'+scene.id}>Ver en 3D ↗</a>}
+        </div>
+      )}
+      {!interaction && preview && scene.emotion && (
+        <a class="expression" href={withBase(preview)+'#'+scene.id}>
+          Ver en 3D ↗
+        </a>
+      )}
       {index === data.scenes.length - 1 && (
         <div class="end">
           <a href={`#${data.scenes[0].id}`}>Leer otra vez</a>
@@ -132,6 +155,7 @@ const cue = publicAsset(scene.highlightSfx);
         background-color: color-mix(in oklab, var(--scene-accent) 16%, transparent);
       }
     }
+    .expression { display:block; width:fit-content; margin-top:.7em; text-underline-offset:3px; }
     .end {
       display: flex;
       flex-wrap: wrap;
@@ -234,10 +258,126 @@ const cue = publicAsset(scene.highlightSfx);
         min-height: 100dvh;
       }
     }
+    .illustrated {
+      --paper: #102a21;
+      --heading: #ffda79;
+      &[data-time-of-day="dawn"] { --paper: #182f28; --heading: #ffe6a6; }
+      &[data-time-of-day="day"] { --paper: #102e29; --heading: #ffe598; }
+      &[data-time-of-day="night"] { --paper: #102039; --heading: #ffdf9c; }
+      & .end { color: var(--heading); }
+      & .stage {
+        background: var(--paper);
+        padding: 5rem 5vw 5.5rem;
+      }
+
+      & article {
+        width: min(36vw, 36rem);
+        max-height: 100%;
+        padding: .35rem;
+        border: none;
+        background: none;
+        box-shadow: none;
+        backdrop-filter: none;
+        border-radius: 0;
+        font-size: clamp(1.05rem, min(1.57vw, 2.55dvh), 1.55rem);
+        line-height: 1.53;
+        color: #fff8df;
+        text-shadow: 0 2px 5px #081b14;
+      }
+      & h2 {
+        font-size: clamp(2rem, min(4.35vw, 7.4dvh), 4.5rem);
+        color: var(--heading);
+        line-height: 1.04;
+        margin-bottom: .4em;
+      }
+    }
+    .magic {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .4rem 1.25rem;
+      margin-top: 1.15em;
+      & button {
+        display: inline-flex;
+        align-items: center;
+        gap: .5em;
+        background: #ffda79;
+        border: 0;
+        color: #382706;
+        margin: 0;
+        padding: .65em 1.1em;
+        min-height: 44px;
+        &:hover { background: #fff0aa; }
+      }
+      & a { text-underline-offset: .25em; padding: .5em 0; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      :global(html:not([data-paused])) [data-effect] .art { cursor: pointer; }
+    }
+    :global(html[data-paused]) [data-play] { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .magic [data-play] { display: none; }
+      :global(html:not([data-paused]) story-book:has(story-audio[data-muted='false'])) [data-highlight-sfx] .magic [data-play] {
+        display: inline-flex;
+      }
+    }
+    @media (max-width: 26rem) {
+      .magic {
+        gap: .35rem .75rem;
+        & button { padding-inline: .85em; }
+        & svg { width: 18px; }
+      }
+    }
+    @media (max-width: 22rem) {
+      .magic { font-size: .92em; }
+    }
+    @media (max-height: 42rem) and (min-aspect-ratio: 11/10) {
+      .illustrated {
+        & .stage { height: 100dvh; padding: 3.6rem 3vw 4.8rem; }
+        & article { max-height: 100%; overflow: auto; width: 40vw; line-height: 1.33; font-size: 1rem; }
+        & h2 { font-size: 1.6rem; }
+      }
+    }
+    @media (max-height: 38rem) and (min-aspect-ratio: 11/10) {
+      .illustrated .stage { padding-bottom: .65rem; }
+      .illustrated .magic { margin-top: .45em; }
+    }
+    @media (max-aspect-ratio: 11/10) {
+      .illustrated {
+        & .stage {
+          display: grid;
+          grid-template-rows: minmax(15rem, 1fr) auto;
+          grid-template-columns: 100%;
+          padding: 0 0 max(5rem, calc(4rem + env(safe-area-inset-bottom)));
+        }
+        & .art {
+          position: relative;
+          grid-area: 1 / 1;
+          align-self: stretch;
+          inset: auto;
+        }
+        & article {
+          grid-area: 2 / 1;
+          max-height: none;
+          justify-self: center;
+          width: min(90%, 39rem);
+          font-size: clamp(1rem, 1.98dvh, 1.3rem);
+          line-height: 1.4;
+        }
+        & h2 { font-size: clamp(1.35rem, 6.2vw, 2.4rem); }
+        & .magic { margin-top: .65em; min-height: 44px; }
+      }
+    }
+    @media (max-aspect-ratio: 11/10) and (max-height: 38rem) {
+      .illustrated .stage { padding-bottom: .75rem; }
+      .illustrated article { line-height: 1.32; }
+    }
   }
 </style>
 
 <script>
+  import { playSceneEffect } from './scene-effects';
+  import type { Effect } from './effect-icons';
   import {
     computeEntryProgress,
     computeSceneTransition,
@@ -246,6 +386,7 @@ const cue = publicAsset(scene.highlightSfx);
   } from '../parallax-engine/parallax-math';
 
   class StoryScene extends HTMLElement {
+    private running?: ReturnType<typeof playSceneEffect>;
     private artEl: HTMLElement | null = null;
     private wipeEl: HTMLElement | null = null;
     private trunkEl: HTMLElement | null = null;
@@ -263,14 +404,13 @@ const cue = publicAsset(scene.highlightSfx);
       this.leftFoliageEl = this.querySelector('.wipe-foliage.left');
       this.rightFoliageEl = this.querySelector('.wipe-foliage.right');
 
-      this.querySelector('article button')?.addEventListener('click', () => {
-        this.dispatchEvent(
-          new CustomEvent('story:play-highlight', {
-            bubbles: true,
-            detail: { highlightSfx: this.dataset.highlightSfx },
-          })
-        );
-      });
+      this.querySelector('[data-cue]')?.addEventListener('click', this.sound);
+      if (this.dataset.effect) {
+        this.artEl?.addEventListener('click', this.play);
+        this.querySelector('[data-play]')?.addEventListener('click', this.play);
+        document.addEventListener('story:motion', this.syncEffect);
+        this.motionQuery.addEventListener('change', this.syncEffect);
+      }
 
       this.observer = new IntersectionObserver(
         ([entry]) => {
@@ -279,6 +419,7 @@ const cue = publicAsset(scene.highlightSfx);
             this.schedule();
           } else {
             this.clearWipe();
+            this.stopEffect();
           }
         },
         { rootMargin: '120px 0px' }
@@ -292,6 +433,12 @@ const cue = publicAsset(scene.highlightSfx);
     }
 
     disconnectedCallback() {
+      this.querySelector('[data-cue]')?.removeEventListener('click', this.sound);
+      this.artEl?.removeEventListener('click', this.play);
+      this.querySelector('[data-play]')?.removeEventListener('click', this.play);
+      document.removeEventListener('story:motion', this.syncEffect);
+      this.motionQuery.removeEventListener('change', this.syncEffect);
+      this.stopEffect();
       this.observer?.disconnect();
       window.removeEventListener('scroll', this.schedule);
       window.removeEventListener('resize', this.schedule);
@@ -299,6 +446,40 @@ const cue = publicAsset(scene.highlightSfx);
       this.motionQuery.removeEventListener('change', this.schedule);
       cancelAnimationFrame(this.frame);
     }
+
+    private stopEffect() {
+      this.running?.dispose();
+      this.running = undefined;
+      this.removeAttribute('data-gust');
+    }
+
+    private syncEffect = () => {
+      if (this.motionQuery.matches) this.stopEffect();
+      else this.running?.pause(prefersReducedMotion());
+    };
+
+    private sound = () => {
+      if (!this.dataset.highlightSfx) return;
+      this.dispatchEvent(new CustomEvent('story:play-highlight', {
+        bubbles: true, detail: { highlightSfx: this.dataset.highlightSfx },
+      }));
+    };
+
+    private play = () => {
+      const effect = this.dataset.effect as Effect | undefined;
+      if (!effect) return;
+      this.sound();
+      if (prefersReducedMotion()) return;
+      this.stopEffect();
+      if (effect === 'golden-leaves') {
+        // Restart the existing CSS leaf shower, including on repeated taps.
+        this.getBoundingClientRect();
+        this.setAttribute('data-gust', '');
+        return;
+      }
+      const cast = this.querySelector<HTMLElement>('.cast');
+      if (cast) this.running = playSceneEffect(cast, effect);
+    };
 
     private schedule = () => {
       if (!this.frame && this.isVisible) {

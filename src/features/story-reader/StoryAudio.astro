@@ -15,11 +15,11 @@ const { pageTurnSfx = '', storySlug } = Astro.props;
 >
   <button
     type="button"
-    class="audio-toggle"
+    class="audio-toggle tool"
     aria-pressed="false"
-    aria-label="Activar efectos suaves de sonido"
+    aria-label="Activar sonido" title="Activar sonido"
   >
-    <svg class="audio-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <svg class="audio-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
       <path
         class="icon-speaker"
         d="M4 9.5H8L13 5V19L8 14.5H4V9.5Z"
@@ -45,11 +45,11 @@ const { pageTurnSfx = '', storySlug } = Astro.props;
         stroke-linecap="round"
       />
     </svg>
-    <span class="audio-label">Silencio</span>
+    <span class="audio-label">Sonido</span>
   </button>
 
   <label class="volume-control" hidden>
-    <span class="sr-only">Volumen de efectos</span>
+    <span class="sr-only">Volumen del cuento</span>
     <input
       type="range"
       class="volume-slider"
@@ -57,275 +57,157 @@ const { pageTurnSfx = '', storySlug } = Astro.props;
       max="0.28"
       step="0.02"
       value="0.18"
-      aria-label="Volumen suave de efectos"
+      aria-label="Volumen del cuento"
     />
   </label>
 </story-audio>
 
 <style>
   @layer components {
-    .story-audio {
-      display: inline-flex;
+    story-audio:not([hidden]) { display: inline-flex; align-items: center; position: relative; }
+    .audio-toggle { gap: .42rem; padding-inline: .95rem; }
+    .audio-toggle[aria-pressed="true"] { background: #ffda79; border-color: #ffe599; color: #302512; }
+    [data-muted="true"] .icon-wave, [data-muted="false"] .icon-mute { display: none; }
+    .volume-control:not([hidden]) {
+      display: flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.25rem;
-      border-radius: var(--radius-pill);
-      background-color: var(--scene-card-bg);
-      border: 1px solid var(--scene-card-border);
-      color: var(--scene-text-primary);
-      backdrop-filter: blur(10px);
-      transition:
-        background-color var(--duration-theme) var(--ease-out-silk),
-        border-color var(--duration-theme) var(--ease-out-silk),
-        color var(--duration-theme) var(--ease-out-silk);
+      padding: 0 .65rem;
+      height: 44px;
+      border-radius: 2rem;
+      background: #102a20ee;
+      margin-left: .4rem;
     }
-
-    .audio-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      min-height: 2.5rem;
-      padding: 0.35rem 0.85rem;
-      border: 0;
-      border-radius: var(--radius-pill);
-      background: transparent;
-      font-size: var(--text-sm);
-      font-weight: 600;
-      transition: background-color var(--duration-fast) var(--ease-out-silk);
+    .volume-slider { width: 5.5rem; height: 100%; margin: 0; accent-color: #ffda79; cursor: pointer; }
+    @media (max-width: 57rem), (max-height: 38rem) {
+      .audio-label { display: none; }
+      .audio-toggle { padding: 0; justify-content: center; }
+      .volume-slider { width: 4.2rem; }
     }
-
-    .audio-toggle:hover {
-      background-color: color-mix(in oklab, var(--scene-accent) 14%, transparent);
-    }
-
-    .story-audio[data-muted='true'] .icon-wave {
-      display: none;
-    }
-
-    .story-audio[data-muted='false'] .icon-mute {
-      display: none;
-    }
-
-    .volume-control {
-      display: inline-flex;
-      align-items: center;
-      padding-inline-end: 0.65rem;
-    }
-
-    .volume-control[hidden] {
-      display: none;
-    }
-
-    .volume-slider {
-      width: 4.5rem;
-      accent-color: var(--scene-accent);
-      cursor: pointer;
+    @media (max-height: 38rem) and (max-width: 32rem) {
+      .volume-control:not([hidden]) { position: absolute; right: 0; top: calc(100% + .25rem); }
     }
   }
 </style>
 
 <script>
+  import { StoryMixer } from './story-mixer';
+
+  type SceneSound = { ambience?: string; highlightSfx?: string; isInitial?: boolean };
+
   class StoryAudioElement extends HTMLElement {
-    private ctx: AudioContext | null = null;
-    private masterGain: GainNode | null = null;
-    private bufferCache = new Map<string, AudioBuffer>();
-    private missingUrls = new Set<string>();
-    private isMuted = true;
-    private volume = 0.18;
-    private toggleBtn: HTMLButtonElement | null = null;
-    private labelEl: HTMLElement | null = null;
-    private volumeWrap: HTMLElement | null = null;
-    private volumeSlider: HTMLInputElement | null = null;
-    private settleTimer: number | null = null;
+    private context?: AudioContext;
+    private mixer?: StoryMixer;
+    private scene: SceneSound = {};
+    private enabled = false;
+    private timer?: number;
+    private listeners?: AbortController;
+    private toggle!: HTMLButtonElement;
+    private volume!: HTMLInputElement;
 
-    connectedCallback(): void {
-      this.toggleBtn = this.querySelector('.audio-toggle');
-      this.labelEl = this.querySelector('.audio-label');
-      this.volumeWrap = this.querySelector('.volume-control');
-      this.volumeSlider = this.querySelector('.volume-slider');
-
-      this.toggleBtn?.addEventListener('click', () => {
-        void this.toggleMute();
-      });
-
-      this.volumeSlider?.addEventListener('input', () => {
-        const nextVal = Number(this.volumeSlider?.value ?? 0.18);
-        this.setVolume(nextVal);
-      });
-
-      document.addEventListener('story:scene-change', this.handleSceneChange);
-      document.addEventListener('story:play-highlight', this.handlePlayHighlight);
+    connectedCallback() {
+      this.listeners = new AbortController();
+      const { signal } = this.listeners;
+      this.toggle = this.querySelector('.audio-toggle')!;
+      this.volume = this.querySelector('.volume-slider')!;
+      if (!window.AudioContext) {
+        this.hidden = true;
+        return;
+      }
+      this.toggle.addEventListener('click', this.toggleSound, { signal });
+      this.volume.addEventListener('input', () => {
+        if (this.audible) this.mixer?.setVolume(this.volume.valueAsNumber);
+      }, { signal });
+      document.addEventListener('story:scene-change', this.changeScene, { signal });
+      document.addEventListener('story:play-highlight', this.interact, { signal });
+      document.addEventListener('visibilitychange', this.sync, { signal });
+      document.addEventListener('story:motion', this.sync, { signal });
+      window.addEventListener('pagehide', this.quiet, { signal });
+      window.addEventListener('pageshow', this.sync, { signal });
+      this.updateControls();
     }
 
-    disconnectedCallback(): void {
-      document.removeEventListener('story:scene-change', this.handleSceneChange);
-      document.removeEventListener('story:play-highlight', this.handlePlayHighlight);
-      if (this.settleTimer !== null) {
-        window.clearTimeout(this.settleTimer);
-      }
-      if (this.ctx && this.ctx.state !== 'closed') {
-        void this.ctx.close();
-      }
+    disconnectedCallback() {
+      this.listeners?.abort();
+      clearTimeout(this.timer);
+      this.mixer?.close();
+      this.mixer = undefined;
+      this.context = undefined;
+      this.enabled = false;
     }
 
-    private ensureAudioContext(): AudioContext | null {
-      if (typeof window === 'undefined') return null;
-      const AudioCtor =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtor) return null;
-
-      if (!this.ctx) {
-        this.ctx = new AudioCtor();
-        this.masterGain = this.ctx.createGain();
-        this.masterGain.gain.value = this.isMuted ? 0 : this.volume;
-        this.masterGain.connect(this.ctx.destination);
-      }
-
-      if (this.ctx.state === 'suspended') {
-        void this.ctx.resume();
-      }
-
-      return this.ctx;
+    private get audible() {
+      return this.enabled && !document.hidden && !document.documentElement.hasAttribute('data-paused');
     }
 
-    async toggleMute(): Promise<void> {
-      this.isMuted = !this.isMuted;
-      this.dataset.muted = String(this.isMuted);
-
-      if (this.toggleBtn) {
-        this.toggleBtn.setAttribute('aria-pressed', String(!this.isMuted));
-        this.toggleBtn.setAttribute(
-          'aria-label',
-          this.isMuted ? 'Activar efectos suaves de sonido' : 'Silenciar efectos de sonido'
-        );
-      }
-
-      if (this.labelEl) {
-        this.labelEl.textContent = this.isMuted ? 'Silencio' : 'Sonido';
-      }
-
-      if (this.volumeWrap) {
-        this.volumeWrap.hidden = this.isMuted;
-      }
-
-      const ctx = this.ensureAudioContext();
-      if (ctx && this.masterGain) {
-        const now = ctx.currentTime;
-        this.masterGain.gain.cancelScheduledValues(now);
-        this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : this.volume, now, 0.08);
-      }
-
-      if (!this.isMuted) {
-        void this.playPageTurn();
-      }
+    private updateControls() {
+      this.dataset.muted = String(!this.enabled);
+      const label = this.enabled ? 'Silenciar el cuento' : 'Activar sonido';
+      this.toggle.title = label;
+      this.toggle.setAttribute('aria-label', label);
+      this.toggle.setAttribute('aria-pressed', String(this.enabled));
+      this.querySelector<HTMLElement>('.volume-control')!.hidden = !this.enabled;
     }
 
-    setVolume(nextVolume: number): void {
-      // Keep audio strictly voice-first (gentle cap at 0.28)
-      this.volume = Math.min(0.28, Math.max(0.02, nextVolume));
-      if (this.ctx && this.masterGain && !this.isMuted) {
-        this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.06);
-      }
-    }
-
-    async playPageTurn(): Promise<void> {
-      const sfxUrl = this.dataset.pageTurnSfx;
-      if (!sfxUrl || this.isMuted) return;
-      await this.playCue(sfxUrl, 0.04, 0.14, 0.72);
-    }
-
-    async playHighlight(url: string): Promise<void> {
-      if (!url || this.isMuted) return;
-      await this.playCue(url, 0.16, 0.3, 0.9);
-    }
-
-    private handleSceneChange = (event: Event): void => {
-      if (this.isMuted) return;
-      const custom = event as CustomEvent<{ highlightSfx?: string; isInitial?: boolean }>;
-      if (custom.detail?.isInitial) return;
-
-      void this.playPageTurn();
-
-      if (this.settleTimer !== null) {
-        window.clearTimeout(this.settleTimer);
-      }
-
-      const highlightSfx = custom.detail?.highlightSfx;
-      if (highlightSfx) {
-        this.settleTimer = window.setTimeout(() => {
-          void this.playHighlight(highlightSfx);
-        }, 380);
-      }
-    };
-
-    private handlePlayHighlight = async (event: Event): Promise<void> => {
-      const custom = event as CustomEvent<{ highlightSfx?: string }>;
-      const url = custom.detail?.highlightSfx;
-      if (!url) return;
-
-      if (this.isMuted) {
-        await this.toggleMute();
-      }
-      await this.playHighlight(url);
-    };
-
-    private async loadBuffer(url: string): Promise<AudioBuffer | null> {
-      if (this.missingUrls.has(url)) return null;
-      const cached = this.bufferCache.get(url);
-      if (cached) return cached;
-
-      const ctx = this.ensureAudioContext();
-      if (!ctx) return null;
-
-      try {
-        const response = await fetch(url);
-        if (!response.ok) {
-          this.missingUrls.add(url);
-          return null;
+    private toggleSound = () => {
+      if (!this.context) {
+        try {
+          this.context = new AudioContext();
+          this.mixer = new StoryMixer(this.context);
+        } catch {
+          this.hidden = true;
+          return;
         }
-        const arrayBuffer = await response.arrayBuffer();
-        const decoded = await ctx.decodeAudioData(arrayBuffer);
-        this.bufferCache.set(url, decoded);
-        return decoded;
-      } catch {
-        this.missingUrls.add(url);
-        return null;
       }
+      this.enabled = !this.enabled;
+      this.updateControls();
+      this.sync();
+    };
+
+    private quiet = () => {
+      clearTimeout(this.timer);
+      this.mixer?.silence();
+    };
+
+    private sync = () => {
+      if (!this.audible) return this.quiet();
+      if (!this.context || !this.mixer) return;
+      if (this.context.state !== 'running') {
+        void this.context.resume().catch(() => {
+          this.enabled = false;
+          this.updateControls();
+          this.quiet();
+        });
+      }
+      this.mixer.setVolume(this.volume.valueAsNumber);
+      this.prepare();
+    };
+
+    private prepare() {
+      if (!this.audible || !this.mixer) return;
+      if (this.scene.highlightSfx) void this.mixer.preload(this.scene.highlightSfx);
+      void this.mixer.setAmbience(this.scene.ambience);
     }
 
-    private async playCue(
-      url: string,
-      fadeInSec: number,
-      fadeOutSec: number,
-      relativeGain: number
-    ): Promise<void> {
-      const ctx = this.ensureAudioContext();
-      if (!ctx || !this.masterGain || this.isMuted) return;
+    private changeScene = (event: Event) => {
+      this.scene = (event as CustomEvent<SceneSound>).detail;
+      clearTimeout(this.timer);
+      if (!this.audible) return;
+      this.mixer?.leaveScene();
+      this.timer = window.setTimeout(() => {
+        this.prepare();
+        const turn = this.dataset.pageTurnSfx;
+        if (this.audible && turn && !this.scene.isInitial) void this.mixer?.play(turn);
+      }, 180);
+    };
 
-      const buffer = await this.loadBuffer(url);
-      if (!buffer || this.isMuted) return;
-
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-
-      const cueGain = ctx.createGain();
-      const now = ctx.currentTime;
-      const duration = buffer.duration;
-      const fadeOutStart = Math.max(now + fadeInSec, now + duration - fadeOutSec);
-
-      cueGain.gain.setValueAtTime(0.0001, now);
-      cueGain.gain.linearRampToValueAtTime(relativeGain, now + fadeInSec);
-      cueGain.gain.setValueAtTime(relativeGain, fadeOutStart);
-      cueGain.gain.linearRampToValueAtTime(0.0001, now + duration);
-
-      source.connect(cueGain);
-      cueGain.connect(this.masterGain);
-      source.start(now);
-    }
+    private interact = (event: Event) => {
+      const { highlightSfx } = (event as CustomEvent<SceneSound>).detail;
+      if (!this.audible || !highlightSfx) return;
+      clearTimeout(this.timer);
+      this.prepare();
+      void this.mixer?.play(highlightSfx);
+    };
   }
 
-  if (!customElements.get('story-audio')) {
-    customElements.define('story-audio', StoryAudioElement);
-  }
+  if (!customElements.get('story-audio')) customElements.define('story-audio', StoryAudioElement);
 </script>
