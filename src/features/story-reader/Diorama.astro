@@ -170,6 +170,10 @@ const loading = eager || !scene ? 'eager' : 'lazy';
       bottom: 9%;
       left: 70%;
     }
+    :global(.has-shelf) .cover .cast {
+      bottom: 13.5%;
+      width: min(52%, 90dvh);
+    }
     .actor {
       position: absolute;
       width: max-content;
@@ -177,6 +181,7 @@ const loading = eager || !scene ? 'eager' : 'lazy';
       transform: translate3d(-50%, -100%, 0);
 
       &.flipped > :global(.pose) { scale: -1 1; }
+      &:has([data-role='nestlings'])::before { display: none; }
       &:not(.flying, [data-swimming])::before {
         content: '';
         position: absolute;
@@ -235,6 +240,10 @@ const loading = eager || !scene ? 'eager' : 'lazy';
         bottom: max(6%, 2.75rem);
         left: 50%;
       }
+      :global(.has-shelf) .cover .cast {
+        bottom: max(14%, 6.8rem);
+        width: min(94%, 54dvh);
+      }
       .diorama[data-align]:not(.illustrated) .cast {
         left: 50%;
         bottom: max(7%, 4.6rem);
@@ -277,6 +286,10 @@ const loading = eager || !scene ? 'eager' : 'lazy';
       .cover .cast {
         width: min(53%, 99dvh);
         bottom: 10%;
+      }
+      :global(.has-shelf) .cover .cast {
+        bottom: 16%;
+        width: min(49%, 82dvh);
       }
     }
     @media (max-aspect-ratio: 11/10) and (max-height: 46rem) {

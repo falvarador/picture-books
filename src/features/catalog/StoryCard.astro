@@ -5,13 +5,19 @@ import { publicAsset, withBase } from '../../shared/utils/public-asset';
 import Diorama from '../story-reader/Diorama.astro';
 
 type Story = CollectionEntry<'stories'>;
-interface Props { story: Story; index: number; stories: Story[] }
-const { story: {data}, index, stories } = Astro.props;
+interface Props { story: Story; index: number; stories: Story[]; active?: boolean; hasShelf?: boolean }
+const { story: {data}, index, stories, active = index === 0, hasShelf = stories.length > 1 } = Astro.props;
 const [first, second] = data.title.split(/ y el (.+)/, 2);
 const characters = Object.values(data.characters ?? {});
 const path = withBase(`/stories/${data.slug}/`);
 ---
-<story-card id={data.slug}>
+<story-card
+  id={data.slug}
+  role="tabpanel"
+  aria-labelledby={hasShelf ? `story-tab-${data.slug}` : undefined}
+  hidden={!active ? true : undefined}
+  class:list={{ 'has-shelf': hasShelf }}
+>
   <section class="hero" aria-label={data.title}>
     <div class="art" style={`view-transition-name: story-cover-${data.slug}`}>
       <Diorama data={data} eager={index === 0}/>
@@ -69,27 +75,11 @@ const path = withBase(`/stories/${data.slug}/`);
         Leer cuento
         <svg viewBox="0 0 24 24" width="23" height="23"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
       </a>
+      <a class="explore" href={`#chapters-${data.slug}`}>
+        <span>Explorar escenas</span>
+        <svg width="22" height="16" viewBox="0 0 24 18"><path d="m5 5 7 7 7-7"/></svg>
+      </a>
     </div>
-    <a class="explore" href={`#chapters-${data.slug}`}>
-      <span>Explorar escenas</span>
-      <svg width="24" height="18" viewBox="0 0 24 18"><path d="m5 5 7 7 7-7"/></svg>
-    </a>
-  </section>
-
-  <section class="chapters" id={`chapters-${data.slug}`} aria-label="Escenas del cuento">
-    <h2>Escenas del cuento</h2>
-    <p>{data.summary}</p>
-    <ol>
-      {data.scenes.map((scene,i) => (
-        <li>
-          <a href={`${path}#${scene.id}`}>
-            <img src={publicAsset(scene.layers.far) ?? publicAsset(data.cover) ?? withBase('/favicon.svg')} alt="" loading="lazy"/>
-            <span>{i+1}</span>{scene.label}
-          </a>
-        </li>
-      ))}
-    </ol>
-    <a href={`#${data.slug}`}>Volver a la portada</a>
   </section>
 
   {characters.length > 0 && <dialog class="friends" aria-label="Personajes del cuento">
@@ -107,13 +97,14 @@ const path = withBase(`/stories/${data.slug}/`);
   {stories.length > 1 && <dialog class="library" aria-label="Biblioteca">
     <form method="dialog"><button aria-label="Cerrar">×</button></form>
     <h2>Biblioteca</h2>
-    {stories.map(({data: book}) => <a href={`#${book.slug}`}>{book.title}</a>)}
+    {stories.map(({data: book}) => <a href={`#${book.slug}`} data-select-story={book.slug}>{book.title}</a>)}
   </dialog>}
 </story-card>
 
 <style>
   @layer components {
     story-card { display: block; color: #fff4d6; }
+    story-card[hidden] { display: none; }
     .hero {
       min-height: max(100dvh, 38rem);
       position: relative;
@@ -122,6 +113,9 @@ const path = withBase(`/stories/${data.slug}/`);
       display: grid;
       align-items: center;
       padding-block: 6rem 5rem;
+    }
+    .has-shelf .hero {
+      padding-block: 5.5rem 8.25rem;
     }
     .art { position: absolute; inset: 0; z-index: -1; }
     header, .actions, .brand, .details, .details span, .start, .connector {
@@ -220,20 +214,17 @@ const path = withBase(`/stories/${data.slug}/`);
       & svg:last-child { margin-left: .4em; }
     }
     .explore {
-      display: grid;
-      justify-items: center;
-      gap: .15rem;
-      position: absolute;
-      bottom: max(1rem, 2.6dvh);
-      left: 50%;
-      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      margin-top: clamp(.65rem, 1.8dvh, 1.2rem);
       text-decoration: none;
       font-weight: 800;
-      font-size: 1rem;
+      font-size: clamp(.92rem, 2.3cqi, 1.05rem);
       text-shadow: 0 1px 4px #122419, 0 2px 8px #122419;
       & svg { color: #ffdc7b; }
     }
-    dialog, .chapters {
+    dialog {
       background: #fff6db;
       color: #1f3e2e;
       text-align: center;
@@ -285,37 +276,24 @@ const path = withBase(`/stories/${data.slug}/`);
         &:hover { background: #326947; }
       }
       & ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem 1rem; margin-top: 2rem; }
+      & ul:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr); }
       & img { margin: auto auto .6rem; height: min(16dvh, 9rem); object-fit: contain; }
       & p { font-size: 1rem; line-height: 1.35; margin-top: .3rem; }
     }
-    .chapters {
-      padding: 5rem 5vw;
-      & p { max-width: 62ch; margin: 1.25rem auto 2.5rem; }
-      & ol {
-        display: grid;
-        max-width: 82rem;
-        margin: 0 auto 3rem;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-        gap: 2rem 1.4rem;
-        text-align: left;
-      }
-      & li a { display: block; text-decoration: none; position: relative; font-weight: 850; font-size: 1.1rem; }
-      & span { position: absolute; top: .75rem; left: .75rem; border-radius: 50%; background: #fff6db; width: 2rem; line-height: 2rem; text-align: center; }
-      & img { aspect-ratio: 16/9; object-fit: cover; width: 100%; border-radius: 1.1rem; margin-bottom: .6rem; }
-    }
     @media (prefers-reduced-motion: no-preference) {
-      .start, .chapters li a, .explore svg { transition: transform .25s ease; }
-      .start:hover, .chapters li a:hover { transform: translate3d(0,-4px,0); }
+      .start, .explore svg { transition: transform .25s ease; }
+      .start:hover { transform: translate3d(0,-4px,0); }
       .explore:hover svg { transform: translate3d(0,4px,0); }
     }
     @media (max-aspect-ratio: 11/10) {
       .hero { min-height: max(100dvh, 35rem); align-items: start; padding-top: max(5rem, 11dvh); }
+      .has-shelf .hero { padding-bottom: 8.5rem; }
       .copy { width: 97%; margin: 0 auto; }
       h1 { font-size: min(12cqi, 6.8dvh); }
       .gold { max-width: none; font-size: .83em; }
       .details { font-size: clamp(.86rem, 3.6vw, 1.2rem); margin: 2dvh auto; gap: .65em; }
       .start { padding: .65em 1.4em; font-size: clamp(1.1rem, 2.5dvh, 1.45rem); }
-      .explore { font-size: .9rem; bottom: .4rem; gap: 0; }
+      .explore { font-size: .9rem; margin-top: .55rem; }
     }
     @media (max-aspect-ratio: 3/5) and (min-height: 45rem) {
       h1 { font-size: 14cqi; }
@@ -323,11 +301,12 @@ const path = withBase(`/stories/${data.slug}/`);
     }
     @media (min-aspect-ratio: 11/10) and (max-height: 38rem) {
       .hero { min-height: max(100dvh, 22rem); padding-block: 4rem 2.5rem; }
+      .has-shelf .hero { padding-block: 3.75rem 6.25rem; }
       header { padding-block: .5rem; }
       h1 { font-size: min(14cqi, 10.5dvh); }
       .details { font-size: clamp(.75rem, 3.4cqi, 1rem); gap: .52em; margin: 2.2dvh auto; }
       .start { font-size: 1rem; padding: .45em 1.25em; }
-      .explore { bottom: .35rem; gap: 0; font-size: .82rem; }
+      .explore { font-size: .82rem; margin-top: .4rem; }
       .brand { font-size: 1rem; }
       .brand img { width: 36px; }
     }
@@ -350,7 +329,17 @@ const path = withBase(`/stories/${data.slug}/`);
         const dialog = this.querySelector<HTMLDialogElement>(`dialog.${button.dataset.dialog}`)!;
         button.onclick = () => dialog.showModal();
         dialog.onclick = (event) => {
-          if (event.target instanceof HTMLAnchorElement || event.target === dialog) dialog.close();
+          const target = event.target;
+          if (target instanceof HTMLAnchorElement && target.dataset.selectStory) {
+            event.preventDefault();
+            dialog.close();
+            this.dispatchEvent(new CustomEvent('story:select', {
+              bubbles: true,
+              detail: { slug: target.dataset.selectStory },
+            }));
+            return;
+          }
+          if (target instanceof HTMLAnchorElement || target === dialog) dialog.close();
         };
       });
     }
