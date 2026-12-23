@@ -106,11 +106,11 @@ scenes:
       far: "/assets/pie-pequeno/scene-03/layer-0.webp"
       mid: particles
       subject:
-        - { character: longneck, pose: /assets/pie-pequeno/poses/play.webp, x: 59, y: 72, height: 62, depth: 0.22, drift: [8, -6], action: stride }
-        - { character: flyer, pose: /assets/pie-pequeno/poses/scout.webp, x: 22, y: 33, height: 19, depth: 0.5, drift: [12, 6], action: soar }
-        - { character: triceratops, pose: /assets/pie-pequeno/poses/bound.webp, x: 21, y: 86, height: 40, depth: 0.42, drift: [8, -5], action: stride }
-        - { character: stegosaurus, pose: /assets/pie-pequeno/poses/leap.webp, x: 78, y: 97, height: 27, depth: 0.81, drift: [4, -4], action: hop }
-        - { character: duckbill, pose: /assets/pie-pequeno/poses/skip.webp, x: 45, y: 98, height: 29, depth: 0.98, drift: [7, -1], action: hop }
+        - { character: longneck, pose: /assets/pie-pequeno/poses/look-back.webp, x: 63, y: 65, height: 60, depth: 0.22, drift: [8, -6], action: stride }
+        - { character: flyer, pose: /assets/pie-pequeno/poses/glide.webp, x: 23, y: 31, height: 18, depth: 0.5, drift: [12, 6], action: soar }
+        - { character: triceratops, pose: /assets/pie-pequeno/poses/march.webp, x: 23, y: 87, height: 40, depth: 0.42, drift: [8, -5], action: stride }
+        - { character: stegosaurus, pose: /assets/pie-pequeno/poses/stroll.webp, x: 76, y: 96, height: 27, depth: 0.81, drift: [4, -4], action: stride }
+        - { character: duckbill, pose: /assets/pie-pequeno/poses/wonder.webp, x: 44, y: 98, height: 30, depth: 0.98, drift: [7, -1], action: stride }
       foreground: /assets/pie-pequeno/cover/layer-3.webp
   - id: "scene-04"
     emotion: Worry
@@ -131,7 +131,7 @@ scenes:
       subject:
         - { character: duckbill, pose: /assets/pie-pequeno/poses/swim.webp, x: 17, y: 57, height: 22, depth: 0.12, drift: [0, 6], action: swim, flip: true }
         - { character: longneck, pose: /assets/pie-pequeno/poses/worry.webp, x: 56, y: 82, height: 44, depth: 0.51, drift: [-3, -5], action: nod }
-        - { character: triceratops, x: 82, y: 96, height: 34, depth: 0.94, drift: [-2, -2], action: lean }
+        - { character: triceratops, pose: /assets/pie-pequeno/poses/concern.webp, x: 81, y: 96, height: 32, depth: 0.94, drift: [-2, -2], action: lean }
       foreground: /assets/pie-pequeno/cover/layer-3.webp
   - id: "scene-05"
     emotion: Idea
@@ -151,7 +151,7 @@ scenes:
       mid: particles
       subject:
         - { character: longneck, pose: /assets/pie-pequeno/poses/idea.webp, x: 28, y: 75, height: 65, depth: 0.27, drift: [-3, -6], action: lean }
-        - { character: flyer, pose: /assets/pie-pequeno/poses/scout.webp, x: 76, y: 32, height: 21, depth: 0.68, drift: [-14, 10], action: soar, flip: true }
+        - { character: flyer, pose: /assets/pie-pequeno/poses/search.webp, x: 73, y: 36, height: 23, depth: 0.68, drift: [-14, 10], action: soar }
         - { character: triceratops, pose: /assets/pie-pequeno/poses/boulder.webp, x: 57, y: 97, height: 43, depth: 0.93, drift: [7, -3], action: push }
       foreground: /assets/pie-pequeno/cover/layer-3.webp
   - id: "scene-06"
@@ -171,8 +171,8 @@ scenes:
       far: "/assets/pie-pequeno/scene-06/layer-0.webp"
       mid: particles
       subject:
-        - { character: longneck, pose: /assets/pie-pequeno/poses/worry.webp, x: 31, y: 63, height: 42, depth: 0.16, drift: [1, -4], action: lean, flip: true }
-        - { character: stegosaurus, x: 16, y: 93, height: 28, depth: 0.49, drift: [1, -5], action: nod, flip: true }
+        - { character: longneck, pose: /assets/pie-pequeno/poses/encourage.webp, x: 31, y: 62, height: 42, depth: 0.16, drift: [1, -4], action: lean }
+        - { character: stegosaurus, pose: /assets/pie-pequeno/poses/flinch.webp, x: 16, y: 93, height: 26, depth: 0.49, drift: [1, -5], action: nod }
         - { character: triceratops, pose: /assets/pie-pequeno/poses/branch.webp, x: 60, y: 97, height: 49, depth: 0.94, drift: [6, -4], action: push }
       foreground: /assets/pie-pequeno/cover/layer-3.webp
   - id: "scene-07"
@@ -193,7 +193,7 @@ scenes:
       mid: particles
       subject:
         - { character: longneck, x: 23, y: 72, height: 59, depth: 0.18, drift: [-1, -6], action: nod, flip: true }
-        - { character: duckbill, pose: /assets/pie-pequeno/poses/reach.webp, x: 70, y: 69, height: 31, depth: 0.43, drift: [4, -8], action: lean, flip: true }
+        - { character: duckbill, pose: /assets/pie-pequeno/poses/lay-leaf.webp, x: 74, y: 63, height: 33, depth: 0.43, drift: [4, -8], action: lean }
         - { character: stegosaurus, pose: /assets/pie-pequeno/poses/leaf.webp, x: 45, y: 97, height: 44, depth: 0.95, drift: [10, -3], action: stride }
       foreground: /assets/pie-pequeno/cover/layer-3.webp
   - id: "scene-08"
@@ -239,7 +239,7 @@ scenes:
         - { character: triceratops, pose: /assets/pie-pequeno/poses/climb.webp, x: 53.4, y: 83, height: 35, depth: 0.42, drift: [3, -6.5], action: climb }
         - { character: duckbill, pose: /assets/pie-pequeno/poses/reach.webp, x: 36.5, y: 99, height: 26, depth: 0.56, drift: [3, -7], action: climb }
         - { character: stegosaurus, pose: /assets/pie-pequeno/poses/leap.webp, x: 15, y: 94, height: 25, depth: 0.92, drift: [4, -8], action: hop }
-        - { character: flyer, pose: /assets/pie-pequeno/poses/scout.webp, x: 22, y: 38, height: 20, depth: 0.15, drift: [14, 6], action: soar }
+        - { character: flyer, pose: /assets/pie-pequeno/poses/ascend.webp, x: 21, y: 50, height: 23, depth: 0.15, drift: [14, 6], action: soar }
       foreground: /assets/pie-pequeno/cover/layer-3-dusk.webp
   - id: "scene-10"
     emotion: Wonder
@@ -284,8 +284,8 @@ scenes:
       mid: particles
       subject:
         - { character: elder, pose: /assets/pie-pequeno/poses/welcome.webp, x: 27, y: 80, height: 78, depth: 0.12, drift: [-1, -4], action: lean }
-        - { character: longneck, pose: /assets/pie-pequeno/poses/listen.webp, x: 72, y: 85, height: 57, depth: 0.41, drift: [-3, -6], action: nod, flip: true }
-        - { character: triceratops, pose: /assets/pie-pequeno/poses/laugh.webp, x: 47, y: 96, height: 34, depth: 0.75, drift: [3, -2] }
+        - { character: longneck, pose: /assets/pie-pequeno/poses/thankful.webp, x: 70, y: 81, height: 55, depth: 0.41, drift: [-3, -6], action: nod }
+        - { character: triceratops, pose: /assets/pie-pequeno/poses/attentive.webp, x: 46, y: 97, height: 35, depth: 0.75, drift: [3, -2], flip: true, action: nod }
         - { character: stegosaurus, pose: /assets/pie-pequeno/scene-10/stegosaurus.webp, x: 78, y: 99, height: 25, depth: 0.94, drift: [-2, -2], flip: true }
       foreground: /assets/pie-pequeno/cover/layer-3-night.webp
   - id: "scene-12"
@@ -306,11 +306,11 @@ scenes:
       far: "/assets/pie-pequeno/scene-12/layer-0.webp"
       mid: particles
       subject:
-        - { character: longneck, pose: /assets/pie-pequeno/poses/affection.webp, x: 56, y: 76, height: 64, depth: 0.15, drift: [2, -5], action: nod }
+        - { character: longneck, pose: /assets/pie-pequeno/poses/affection.webp, x: 61, y: 73, height: 64, depth: 0.15, drift: [2, -5], action: nod }
         - { character: flyer, x: 16, y: 37, height: 19, depth: 0.37, drift: [0, 4] }
         - { character: triceratops, pose: /assets/pie-pequeno/poses/laugh.webp, x: 20, y: 92, height: 42, depth: 0.52, drift: [4, -4] }
         - { character: stegosaurus, pose: /assets/pie-pequeno/poses/rest.webp, x: 78, y: 96, height: 30, depth: 0.77, drift: [0, -3] }
-        - { character: duckbill, pose: /assets/pie-pequeno/poses/skip.webp, x: 48, y: 99, height: 30, depth: 0.98, drift: [0, -2], action: hop }
+        - { character: duckbill, pose: /assets/pie-pequeno/poses/cherish.webp, x: 40, y: 99, height: 31, depth: 0.98, drift: [0, -2], action: lean }
       foreground: /assets/pie-pequeno/cover/layer-3-night.webp
 ---
 

@@ -7,11 +7,15 @@ interface Props {
 }
 const { character, src, action, eager } = Astro.props;
 const wings = character === 'flyer' && src.endsWith('/cast/flyer.webp');
+const flight = character === 'songbird'
+  ? src.match(/\/songbird-(scouting|singing|returning)\.webp$/)?.[1]
+  : undefined;
+const songFlight = !!flight || (character === 'songbird' && src.endsWith('/cast/songbird.webp'));
 const blink = src.endsWith('/scene-10/longneck.webp');
 const loading = eager ? 'eager' : 'lazy';
 ---
-<span data-role={character} data-action={action} class:list={["pose", { wings }]}>
-  {wings && (
+<span data-role={character} data-action={action} data-flight={flight} class:list={["pose", { wings, 'song-flight': songFlight }]}>
+  {(wings || songFlight) && (
     <>
       <img class="wing left" src={src} alt="" loading={loading} />
       <img class="wing right" src={src} alt="" loading={loading} />
@@ -38,6 +42,12 @@ const loading = eager ? 'eager' : 'lazy';
     [data-role="triceratops"] { --breath: 3.7s; }
     [data-role="duckbill"] { --breath: 2.4s; }
     [data-role="stegosaurus"] { --breath: 3s; }
+    :global(story-diorama[data-motif="sunlit-forest"]) {
+      & [data-role="longneck"] { --step: 1.86s; }
+      & [data-role="triceratops"] { --step: 1.52s; }
+      & [data-role="stegosaurus"] { --step: 1.67s; }
+      & [data-role="duckbill"] { --step: 1.12s; }
+    }
     .body, .wing {
       height: 100%;
       width: auto;
@@ -61,12 +71,64 @@ const loading = eager ? 'eager' : 'lazy';
       transform-origin: 59% 61%;
       --lift: 1;
     }
+    .song-flight {
+      & .body {
+        clip-path: polygon(25% 0, 60% 0, 60% 40%, 56% 50%, 65% 66%, 100% 68%, 100% 100%, 0 100%, 0 68%, 31% 64%, 25% 43%);
+      }
+      & .left {
+        clip-path: polygon(0 0, 25% 0, 25% 42%, 32% 65%, 0 71%);
+        transform-origin: 30% 59%;
+      }
+      & .right {
+        clip-path: polygon(100% 0, 60% 0, 60% 39%, 55% 49%, 64% 67%, 100% 69%);
+        transform-origin: 58% 54%;
+      }
+    }
+    /* The shoulders and the boundary between the tail and wing move with each drawing. */
+    [data-flight="scouting"] {
+      --beat: .78s;
+      --sweep: 9deg;
+      & .body { clip-path: polygon(25% 0, 58% 0, 58% 43%, 55% 58%, 66% 71%, 100% 72%, 100% 100%, 0 100%, 0 79%, 35% 76%, 28% 59%, 25% 46%, 25% 40%); }
+      & .left {
+        clip-path: polygon(0 0, 25% 0, 25% 40%, 27% 47%, 31% 60%, 37% 77%, 0 81%);
+        transform-origin: 33% 64%;
+      }
+      & .right {
+        clip-path: polygon(100% 0, 58% 0, 58% 38%, 52% 59%, 66% 72%, 100% 72%);
+        transform-origin: 56% 54%;
+      }
+    }
+    [data-flight="singing"] {
+      --beat: .39s;
+      & .body { clip-path: polygon(25% 0, 66% 0, 66% 25%, 61% 35%, 61% 44%, 66% 62%, 100% 72%, 100% 100%, 0 100%, 0 66%, 27% 60%, 27% 42%, 25% 32%); }
+      & .left {
+        clip-path: polygon(0 0, 25% 0, 26% 32%, 30% 42%, 28% 61%, 0 67%);
+        transform-origin: 27% 48%;
+      }
+      & .right {
+        clip-path: polygon(100% 0, 66% 0, 66% 25%, 61% 35%, 59% 39%, 65% 63%, 100% 73%);
+        transform-origin: 61% 47%;
+      }
+    }
+    [data-flight="returning"] {
+      --beat: .68s;
+      --sweep: 10deg;
+      & .body { clip-path: polygon(17% 0, 54% 0, 54% 28%, 51% 36%, 46% 44%, 60% 63%, 67% 62%, 73% 55%, 80% 40%, 85% 29%, 100% 29%, 100% 100%, 0 100%, 0 70%, 28% 66%, 28% 52%, 17% 36%); }
+      & .left {
+        clip-path: polygon(0 0, 17% 0, 18% 36%, 29% 52%, 29% 67%, 0 70%);
+        transform-origin: 26% 54%;
+      }
+      & .right {
+        clip-path: polygon(85% 0, 54% 0, 54% 28%, 51% 36%, 45% 44%, 59% 64%, 67% 62%, 73% 55%, 80% 40%, 85% 29%);
+        transform-origin: 49% 48%;
+      }
+    }
     @media (prefers-reduced-motion: no-preference) {
       :global(story-diorama[data-visible]) {
         & .pose { animation: inhale var(--breath, 4.6s) ease-in-out var(--delay) infinite alternate; }
         & [data-action="nod"] { animation: nod 5.1s ease-in-out var(--delay) infinite; }
         & [data-action="lean"] { animation: lean 4s ease-in-out var(--delay) infinite; }
-        & [data-action="stride"] { animation: stride 1.35s ease-in-out var(--delay) infinite; }
+        & [data-action="stride"] { animation: stride var(--step, 1.35s) ease-in-out var(--delay) infinite; }
         & [data-action="hop"] { animation: hop 3.6s ease-out var(--delay) infinite; }
         & [data-action="climb"] { animation: climb 3s ease-in-out var(--delay) infinite; }
         & [data-action="swim"] { animation: swim 2.6s ease-in-out infinite; }
@@ -76,10 +138,39 @@ const loading = eager ? 'eager' : 'lazy';
         & .blink { animation: blink 6.8s linear infinite; }
         & .wings { animation: circle 8s ease-in-out infinite; }
         & .wing { animation: flap 1.35s ease-in-out infinite; }
+        & .song-flight .wing { animation: flutter-wing var(--beat, .58s) ease-in-out infinite alternate; }
+        & :global(.attachment) .song-flight .wing {
+          animation: none;
+          transform: rotate(calc(24deg * var(--lift, -1))) scaleY(.84);
+        }
+        & [data-role="sapling"] { animation: rustle 5.4s ease-in-out infinite alternate; }
+        & [data-role="elder_tree"] { animation: rustle 7.8s ease-in-out -4s infinite alternate-reverse; }
+        & [data-role="nestlings"] { animation: peep 3.7s ease-in-out infinite; }
+        & [data-role="songbird"]:not(.song-flight) { animation: settle 4.2s ease-in-out infinite; }
+        & [data-role="nestlings"]:has(.body[src$="-sleeping.webp"]),
+        & [data-role="songbird"]:has(.body[src$="-resting.webp"]) {
+          animation: inhale 5s ease-in-out infinite alternate;
+        }
       }
       :global(story-scene[data-gust]) .pose[data-role="duckbill"] {
         animation: jump 1s .3s ease-out;
       }
+    }
+    @keyframes flutter-wing {
+      from { transform: rotate(calc(-3deg * var(--lift, -1))); }
+      to { transform: rotate(calc(var(--sweep, 19deg) * var(--lift, -1))) scaleY(.87); }
+    }
+    @keyframes rustle {
+      from { transform: rotate(-.8deg); }
+      to { transform: rotate(1.2deg) scaleY(1.008); }
+    }
+    @keyframes peep {
+      20%, 36% { transform: scaleY(1.045); }
+      29% { transform: scaleY(.98); }
+    }
+    @keyframes settle {
+      42%, 56% { transform: rotate(-2deg) scaleY(.97); }
+      49% { transform: rotate(.8deg); }
     }
     @keyframes inhale {
       to { transform: scale(1.004, 1.016); }

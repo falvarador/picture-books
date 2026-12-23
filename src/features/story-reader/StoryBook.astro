@@ -7,6 +7,8 @@ import StoryAudio from './StoryAudio.astro';
 import StoryNav from './StoryNav.astro';
 import StoryScene from './StoryScene.astro';
 import EffectArt from './EffectArt.astro';
+import RiverArt from './RiverArt.astro';
+import { isRiverEffect } from './effect-icons';
 
 interface Props {
   story: CollectionEntry<'stories'>;
@@ -19,6 +21,7 @@ const hasAudio = pageTurn || data.scenes.some(s => publicAsset(s.ambience) || pu
 ---
 <story-book data-time-of-day={data.scenes[0].timeOfDay}>
   {data.scenes.some((scene) => scene.interaction) && <EffectArt />}
+  {data.scenes.some(({ interaction }) => interaction && isRiverEffect(interaction.effect)) && <RiverArt />}
   <header>
     <a href={withBase('/')} class="tool back" aria-label="Volver a la biblioteca">
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">

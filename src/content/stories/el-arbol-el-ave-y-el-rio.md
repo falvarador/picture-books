@@ -44,14 +44,14 @@ scenes:
     placeholderMotif: "river-sapling"
     ambience: "/assets/el-arbol-el-ave-y-el-rio/audio/river-day.mp3"
     highlightSfx: "/assets/el-arbol-el-ave-y-el-rio/audio/scene-01-cue.mp3"
-    highlightLabel: "Sentir el río"
-    interaction: { effect: splash, label: "Sentir el río" }
+    highlightLabel: "Despertar el río"
+    interaction: { effect: river-current, label: "Despertar el río" }
     layers:
       far: "/assets/el-arbol-el-ave-y-el-rio/scene-01/layer-0.webp"
       mid: particles
       subject:
         - { character: elder_tree, x: 78, y: 78, height: 74, depth: 0.18, drift: [-2, -4] }
-        - { character: sapling, pose: /assets/el-arbol-el-ave-y-el-rio/poses/sapling-sad.webp, x: 42, y: 92, height: 56, depth: 0.72, drift: [2, -3], action: lean, flip: true }
+        - { character: sapling, pose: /assets/el-arbol-el-ave-y-el-rio/poses/sapling-reaching.webp, x: 41, y: 92, height: 64, depth: 0.72, drift: [2, -3] }
       foreground: /assets/el-arbol-el-ave-y-el-rio/cover/layer-3.webp
   - id: "scene-02"
     label: "Los árboles mayores"
@@ -63,14 +63,14 @@ scenes:
     placeholderMotif: "elder-trees"
     ambience: "/assets/el-arbol-el-ave-y-el-rio/audio/river-day.mp3"
     highlightSfx: "/assets/el-arbol-el-ave-y-el-rio/audio/scene-02-cue.mp3"
-    highlightLabel: "Rayos de sol"
-    interaction: { effect: sunbeams, label: "Rayos de sol" }
+    highlightLabel: "Iluminar las copas"
+    interaction: { effect: canopy-light, label: "Iluminar las copas" }
     layers:
       far: "/assets/el-arbol-el-ave-y-el-rio/scene-02/layer-0.webp"
       mid: particles
       subject:
-        - { character: elder_tree, x: 72, y: 80, height: 82, depth: 0.22, drift: [-2, -4], action: nod }
-        - { character: sapling, x: 34, y: 92, height: 44, depth: 0.74, drift: [2, -3], action: lean, flip: true }
+        - { character: elder_tree, pose: /assets/el-arbol-el-ave-y-el-rio/poses/elder-proud.webp, x: 72, y: 80, height: 88, depth: 0.22, drift: [-2, -4] }
+        - { character: sapling, pose: /assets/el-arbol-el-ave-y-el-rio/poses/sapling-admiring.webp, x: 34, y: 92, height: 52, depth: 0.74, drift: [2, -3] }
       foreground: /assets/el-arbol-el-ave-y-el-rio/cover/layer-3.webp
   - id: "scene-03"
     label: "Susurros al río"
@@ -82,36 +82,74 @@ scenes:
     placeholderMotif: "moonlit-river"
     ambience: "/assets/el-arbol-el-ave-y-el-rio/audio/river-night.mp3"
     highlightSfx: "/assets/el-arbol-el-ave-y-el-rio/audio/scene-03-cue.mp3"
-    highlightLabel: "Llamar luciérnagas"
-    interaction: { effect: fireflies, label: "Llamar luciérnagas" }
+    highlightLabel: "Susurrar al río"
+    interaction: { effect: river-whisper, label: "Susurrar al río" }
     layers:
       far: "/assets/el-arbol-el-ave-y-el-rio/scene-03/layer-0.webp"
       mid: particles
       subject:
-        - { character: elder_tree, x: 80, y: 78, height: 62, depth: 0.14, drift: [-1, -3] }
-        - { character: sapling, pose: /assets/el-arbol-el-ave-y-el-rio/poses/sapling-sad.webp, x: 46, y: 92, height: 58, depth: 0.68, drift: [2, -3], action: lean }
+        - { character: sapling, pose: /assets/el-arbol-el-ave-y-el-rio/poses/sapling-whispering.webp, x: 52, y: 92, height: 81, depth: 0.68, drift: [1, -2] }
       foreground: /assets/el-arbol-el-ave-y-el-rio/cover/layer-3-night.webp
   - id: "scene-04"
+    label: "El sueño del arbolito"
+    timeOfDay: "night"
+    scrubSpeed: 0.95
+    lightDirection: "top"
+    copyAlign: "left"
+    transition: "trunk-wipe"
+    placeholderMotif: "moon-feather"
+    ambience: "/assets/el-arbol-el-ave-y-el-rio/audio/river-night.mp3"
+    highlightSfx: "/assets/el-arbol-el-ave-y-el-rio/audio/scene-04-cue.mp3"
+    highlightLabel: "Seguir la pluma"
+    interaction: { effect: moon-feather, label: "Seguir la pluma" }
+    layers:
+      far: "/assets/el-arbol-el-ave-y-el-rio/scene-04/layer-0.webp"
+      mid: particles
+      subject:
+        - { character: elder_tree, pose: /assets/el-arbol-el-ave-y-el-rio/poses/elder-sleeping.webp, x: 73, y: 80, height: 88, depth: 0.18, drift: [-1, -2] }
+        - { character: sapling, pose: /assets/el-arbol-el-ave-y-el-rio/poses/sapling-lonely.webp, x: 30, y: 93, height: 55, depth: 0.64, drift: [2, -2] }
+      foreground: /assets/el-arbol-el-ave-y-el-rio/cover/layer-3-night.webp
+  - id: "scene-05"
     label: "La llegada de la avecilla"
     timeOfDay: "dawn"
     scrubSpeed: 1
     lightDirection: "right"
     copyAlign: "right"
     transition: "parting-foliage"
-    placeholderMotif: "dawn-arrival"
+    placeholderMotif: "scouting-flight"
     ambience: "/assets/el-arbol-el-ave-y-el-rio/audio/river-dawn.mp3"
-    highlightSfx: "/assets/el-arbol-el-ave-y-el-rio/audio/scene-04-cue.mp3"
-    highlightLabel: "Brisa de mañana"
-    interaction: { effect: wind, label: "Brisa de mañana" }
+    highlightSfx: "/assets/el-arbol-el-ave-y-el-rio/audio/scene-05-cue.mp3"
+    highlightLabel: "Revolotear entre árboles"
+    interaction: { effect: scouting-flight, label: "Revolotear entre árboles" }
     layers:
-      far: "/assets/el-arbol-el-ave-y-el-rio/scene-04/layer-0.webp"
+      far: "/assets/el-arbol-el-ave-y-el-rio/scene-05/layer-0.webp"
       mid: particles
       subject:
-        - { character: elder_tree, x: 24, y: 78, height: 70, depth: 0.16, drift: [2, -4], flip: true }
-        - { character: sapling, x: 64, y: 92, height: 52, depth: 0.64, drift: [-2, -3], action: nod }
-        - { character: songbird, x: 56, y: 38, height: 24, depth: 0.82, drift: [-10, 8], action: soar }
+        - { character: elder_tree, x: 28, y: 79, height: 75, depth: 0.26, drift: [1, -3], flip: true }
+        - { character: sapling, pose: /assets/el-arbol-el-ave-y-el-rio/poses/sapling-curious.webp, x: 70, y: 90, height: 46, depth: 0.62, drift: [-1, -2] }
+        - { character: songbird, pose: /assets/el-arbol-el-ave-y-el-rio/poses/songbird-scouting.webp, x: 65, y: 38, height: 24, depth: 0.84, drift: [-8, 5], action: soar }
       foreground: /assets/el-arbol-el-ave-y-el-rio/cover/layer-3-dawn.webp
-  - id: "scene-05"
+  - id: "scene-06"
+    label: "Una rama inesperada"
+    timeOfDay: "dawn"
+    scrubSpeed: 1
+    lightDirection: "right"
+    copyAlign: "right"
+    transition: "sky-pan"
+    placeholderMotif: "dawn-arrival"
+    ambience: "/assets/el-arbol-el-ave-y-el-rio/audio/river-dawn.mp3"
+    highlightSfx: "/assets/el-arbol-el-ave-y-el-rio/audio/scene-06-cue.mp3"
+    highlightLabel: "Guiar a la avecilla"
+    interaction: { effect: first-landing, label: "Guiar a la avecilla" }
+    layers:
+      far: "/assets/el-arbol-el-ave-y-el-rio/scene-06/layer-0.webp"
+      mid: particles
+      subject:
+        - { character: elder_tree, pose: /assets/el-arbol-el-ave-y-el-rio/poses/elder-kind.webp, x: 24, y: 78, height: 70, depth: 0.16, drift: [2, -4], flip: true }
+        - { character: sapling, pose: /assets/el-arbol-el-ave-y-el-rio/poses/sapling-surprised.webp, x: 64, y: 92, height: 60, depth: 0.64, drift: [-2, -3] }
+        - { character: songbird, x: 67, y: 50, height: 24, attachedTo: sapling }
+      foreground: /assets/el-arbol-el-ave-y-el-rio/cover/layer-3-dawn.webp
+  - id: "scene-07"
     label: "La pregunta tímida"
     timeOfDay: "dawn"
     scrubSpeed: 0.95
@@ -120,18 +158,18 @@ scenes:
     transition: "sky-pan"
     placeholderMotif: "shy-question"
     ambience: "/assets/el-arbol-el-ave-y-el-rio/audio/river-dawn.mp3"
-    highlightSfx: "/assets/el-arbol-el-ave-y-el-rio/audio/scene-05-cue.mp3"
-    highlightLabel: "Hojas al viento"
-    interaction: { effect: leaf-trail, label: "Hojas al viento" }
+    highlightSfx: "/assets/el-arbol-el-ave-y-el-rio/audio/scene-07-cue.mp3"
+    highlightLabel: "Hacer temblar las hojas"
+    interaction: { effect: shy-leaves, label: "Hacer temblar las hojas" }
     layers:
-      far: "/assets/el-arbol-el-ave-y-el-rio/scene-05/layer-0.webp"
+      far: "/assets/el-arbol-el-ave-y-el-rio/scene-07/layer-0.webp"
       mid: particles
       subject:
-        - { character: sapling, x: 42, y: 92, height: 66, depth: 0.52, drift: [2, -4], action: lean }
-        - { character: songbird, pose: /assets/el-arbol-el-ave-y-el-rio/poses/songbird-nest.webp, x: 51, y: 55.5, height: 26, depth: 0.52, drift: [2, -4], action: nod }
+        - { character: sapling, pose: /assets/el-arbol-el-ave-y-el-rio/poses/sapling-shy.webp, x: 42, y: 92, height: 86, depth: 0.52, drift: [2, -4] }
+        - { character: songbird, pose: /assets/el-arbol-el-ave-y-el-rio/poses/songbird-listening.webp, x: 50, y: 36, height: 28, attachedTo: sapling }
       foreground: /assets/el-arbol-el-ave-y-el-rio/cover/layer-3-dawn.webp
-  - id: "scene-06"
-    label: "Un lugar perfecto"
+  - id: "scene-08"
+    label: "Un nido entre las ramas"
     timeOfDay: "day"
     scrubSpeed: 1
     lightDirection: "center"
@@ -139,17 +177,55 @@ scenes:
     transition: "trunk-wipe"
     placeholderMotif: "perfect-shade"
     ambience: "/assets/el-arbol-el-ave-y-el-rio/audio/river-day.mp3"
-    highlightSfx: "/assets/el-arbol-el-ave-y-el-rio/audio/scene-06-cue.mp3"
-    highlightLabel: "Compartir calidez"
-    interaction: { effect: kindness, label: "Compartir calidez" }
+    highlightSfx: "/assets/el-arbol-el-ave-y-el-rio/audio/scene-08-cue.mp3"
+    highlightLabel: "Tejer el nido"
+    interaction: { effect: weave-nest, label: "Tejer el nido" }
     layers:
-      far: "/assets/el-arbol-el-ave-y-el-rio/scene-06/layer-0.webp"
+      far: "/assets/el-arbol-el-ave-y-el-rio/scene-08/layer-0.webp"
       mid: particles
       subject:
-        - { character: sapling, x: 48, y: 93, height: 68, depth: 0.54, drift: [2, -4], action: nod, flip: true }
-        - { character: songbird, pose: /assets/el-arbol-el-ave-y-el-rio/poses/songbird-nest.webp, x: 56, y: 54, height: 26, depth: 0.54, drift: [2, -4], action: nod }
+        - { character: sapling, pose: /assets/el-arbol-el-ave-y-el-rio/poses/sapling-listening.webp, x: 47, y: 97, height: 98, depth: 0.63, drift: [-2, -2] }
+        - { character: songbird, pose: /assets/el-arbol-el-ave-y-el-rio/poses/songbird-nest.webp, x: 51, y: 33, height: 38, attachedTo: sapling }
       foreground: /assets/el-arbol-el-ave-y-el-rio/cover/layer-3.webp
-  - id: "scene-07"
+  - id: "scene-09"
+    label: "Un lugar perfecto"
+    timeOfDay: "day"
+    scrubSpeed: 1
+    lightDirection: "center"
+    copyAlign: "left"
+    transition: "sky-pan"
+    placeholderMotif: "river-shade"
+    ambience: "/assets/el-arbol-el-ave-y-el-rio/audio/river-day.mp3"
+    highlightSfx: "/assets/el-arbol-el-ave-y-el-rio/audio/scene-09-cue.mp3"
+    highlightLabel: "Jugar con las gotas"
+    interaction: { effect: river-shade, label: "Jugar con las gotas" }
+    layers:
+      far: "/assets/el-arbol-el-ave-y-el-rio/scene-09/layer-0.webp"
+      mid: particles
+      subject:
+        - { character: sapling, pose: /assets/el-arbol-el-ave-y-el-rio/poses/sapling-touched.webp, x: 58, y: 88, height: 86, depth: 0.54, drift: [2, -4] }
+        - { character: songbird, pose: /assets/el-arbol-el-ave-y-el-rio/poses/songbird-explaining.webp, x: 55, y: 31, height: 32, attachedTo: sapling }
+      foreground: /assets/el-arbol-el-ave-y-el-rio/cover/layer-3.webp
+  - id: "scene-10"
+    label: "El valor del arbolito"
+    timeOfDay: "day"
+    scrubSpeed: 1
+    lightDirection: "center"
+    copyAlign: "left"
+    transition: "golden-reveal"
+    placeholderMotif: "new-buds"
+    ambience: "/assets/el-arbol-el-ave-y-el-rio/audio/river-day.mp3"
+    highlightSfx: "/assets/el-arbol-el-ave-y-el-rio/audio/scene-10-cue.mp3"
+    highlightLabel: "Hacer brotar las hojas"
+    interaction: { effect: new-buds, label: "Hacer brotar las hojas" }
+    layers:
+      far: "/assets/el-arbol-el-ave-y-el-rio/scene-10/layer-0.webp"
+      mid: particles
+      subject:
+        - { character: sapling, pose: /assets/el-arbol-el-ave-y-el-rio/poses/sapling-reflecting.webp, x: 44, y: 93, height: 89, depth: 0.58, drift: [3, -2] }
+        - { character: songbird, pose: /assets/el-arbol-el-ave-y-el-rio/poses/songbird-resting.webp, x: 45, y: 36, height: 24, attachedTo: sapling }
+      foreground: /assets/el-arbol-el-ave-y-el-rio/cover/layer-3.webp
+  - id: "scene-11"
     label: "Alegría al amanecer"
     timeOfDay: "dawn"
     scrubSpeed: 0.95
@@ -158,18 +234,38 @@ scenes:
     transition: "golden-reveal"
     placeholderMotif: "dawn-joy"
     ambience: "/assets/el-arbol-el-ave-y-el-rio/audio/river-dawn.mp3"
-    highlightSfx: "/assets/el-arbol-el-ave-y-el-rio/audio/scene-07-cue.mp3"
-    highlightLabel: "Cantar al amanecer"
-    interaction: { effect: meadow, label: "Cantar al amanecer" }
+    highlightSfx: "/assets/el-arbol-el-ave-y-el-rio/audio/scene-11-cue.mp3"
+    highlightLabel: "Cantar en familia"
+    interaction: { effect: dawn-chorus, label: "Cantar en familia" }
     layers:
-      far: "/assets/el-arbol-el-ave-y-el-rio/scene-07/layer-0.webp"
+      far: "/assets/el-arbol-el-ave-y-el-rio/scene-11/layer-0.webp"
       mid: particles
       subject:
-        - { character: sapling, pose: /assets/el-arbol-el-ave-y-el-rio/poses/sapling-happy.webp, x: 46, y: 93, height: 68, depth: 0.54, drift: [2, -4], action: nod }
-        - { character: nestlings, x: 49.5, y: 58, height: 19, depth: 0.54, drift: [2, -4], action: hop }
-        - { character: songbird, x: 72, y: 34, height: 24, depth: 0.78, drift: [-8, 5], action: soar }
+        - { character: sapling, pose: /assets/el-arbol-el-ave-y-el-rio/poses/sapling-singing.webp, x: 44, y: 93, height: 84, depth: 0.54, drift: [2, -4] }
+        - { character: nestlings, x: 44, y: 38, height: 21, attachedTo: sapling }
+        - { character: songbird, pose: /assets/el-arbol-el-ave-y-el-rio/poses/songbird-singing.webp, x: 76, y: 27, height: 27, depth: 0.78, drift: [-4, 4], action: soar }
       foreground: /assets/el-arbol-el-ave-y-el-rio/cover/layer-3-dawn.webp
-  - id: "scene-08"
+  - id: "scene-12"
+    label: "Cada árbol es único"
+    timeOfDay: "dusk"
+    scrubSpeed: 0.9
+    lightDirection: "center"
+    copyAlign: "left"
+    transition: "sky-pan"
+    placeholderMotif: "shared-light"
+    ambience: "/assets/el-arbol-el-ave-y-el-rio/audio/river-dusk.mp3"
+    highlightSfx: "/assets/el-arbol-el-ave-y-el-rio/audio/scene-12-cue.mp3"
+    highlightLabel: "Unir sus luces"
+    interaction: { effect: shared-light, label: "Unir sus luces" }
+    layers:
+      far: "/assets/el-arbol-el-ave-y-el-rio/scene-12/layer-0.webp"
+      mid: particles
+      subject:
+        - { character: elder_tree, pose: /assets/el-arbol-el-ave-y-el-rio/poses/elder-kind.webp, x: 77, y: 82, height: 83, depth: 0.18, drift: [-2, -3] }
+        - { character: sapling, pose: /assets/el-arbol-el-ave-y-el-rio/poses/sapling-confident.webp, x: 31, y: 92, height: 63, depth: 0.62, drift: [2, -3], flip: true }
+        - { character: nestlings, pose: /assets/el-arbol-el-ave-y-el-rio/poses/nestlings-watching.webp, x: 31, y: 51, height: 16, attachedTo: sapling }
+      foreground: /assets/el-arbol-el-ave-y-el-rio/cover/layer-3-dusk.webp
+  - id: "scene-13"
     label: "Un lugar en el mundo"
     timeOfDay: "dusk"
     scrubSpeed: 0.9
@@ -178,17 +274,16 @@ scenes:
     transition: "golden-reveal"
     placeholderMotif: "golden-river-finale"
     ambience: "/assets/el-arbol-el-ave-y-el-rio/audio/river-dusk.mp3"
-    highlightSfx: "/assets/el-arbol-el-ave-y-el-rio/audio/scene-08-cue.mp3"
-    highlightLabel: "Brisa dorada"
-    interaction: { effect: golden-leaves, label: "Brisa dorada" }
+    highlightSfx: "/assets/el-arbol-el-ave-y-el-rio/audio/scene-13-cue.mp3"
+    highlightLabel: "Abrazar con hojas"
+    interaction: { effect: golden-embrace, label: "Abrazar con hojas" }
     layers:
-      far: "/assets/el-arbol-el-ave-y-el-rio/scene-08/layer-0.webp"
+      far: "/assets/el-arbol-el-ave-y-el-rio/scene-13/layer-0.webp"
       mid: golden-leaves
       subject:
-        - { character: elder_tree, x: 80, y: 80, height: 74, depth: 0.16, drift: [-2, -4] }
-        - { character: sapling, pose: /assets/el-arbol-el-ave-y-el-rio/poses/sapling-happy.webp, x: 40, y: 93, height: 62, depth: 0.56, drift: [3, -4], action: nod }
-        - { character: nestlings, x: 43.5, y: 62, height: 18, depth: 0.56, drift: [3, -4], action: hop }
-        - { character: songbird, x: 62, y: 34, height: 22, depth: 0.8, drift: [-8, 4], action: soar }
+        - { character: sapling, pose: /assets/el-arbol-el-ave-y-el-rio/poses/sapling-grateful.webp, x: 44, y: 93, height: 76, depth: 0.56, drift: [2, -3] }
+        - { character: nestlings, pose: /assets/el-arbol-el-ave-y-el-rio/poses/nestlings-sleeping.webp, x: 44, y: 46, height: 19, attachedTo: sapling }
+        - { character: songbird, pose: /assets/el-arbol-el-ave-y-el-rio/poses/songbird-returning.webp, x: 68, y: 36, height: 22, depth: 0.8, drift: [-3, 2], action: soar }
       foreground: /assets/el-arbol-el-ave-y-el-rio/cover/layer-3-dusk.webp
 ---
 
@@ -204,30 +299,44 @@ Los árboles mayores se mecían con orgullo bajo el sol, sus hojas brillaban al 
 
 —¿Por qué no puedo ser como ellos? —susurraba cada noche al río, esperando una respuesta entre sus aguas inquietas.
 
-Sentía que jamás sería tan grande ni fuerte como sus hermanos. A veces, cuando la brisa nocturna traía murmullos de aves anidando en los árboles altos, el pequeño árbol cerraba los ojos con tristeza. Ninguna ave le había elegido jamás.
-
 ## scene-04
 
-Hasta que, una mañana, llegó una avecilla de plumas brillantes. Revoloteó de un árbol a otro, inspeccionando cada rincón con atención. El pequeño árbol la observó en silencio, sabiendo que pronto se posaría en alguno de sus majestuosos hermanos. Pero, para su sorpresa, el ave descendió lentamente y aterrizó sobre su frágil tronco.
+Sentía que jamás sería tan grande ni fuerte como sus hermanos. A veces, cuando la brisa nocturna traía murmullos de aves anidando en los árboles altos, el pequeño árbol cerraba los ojos con tristeza. Ninguna ave le había elegido jamás.
 
 ## scene-05
 
-—¿Por qué has decidido construir tu nido en mí y no en mis grandes hermanos? —preguntó el árbol con timidez, sus hojas temblando con el viento.
+Hasta que, una mañana, llegó una avecilla de plumas brillantes. Revoloteó de un árbol a otro, inspeccionando cada rincón con atención.
 
 ## scene-06
 
-El ave, mientras entretejía su nido con ramas finas y suaves, respondió con dulzura:
-
-—Porque aquí, junto al río, encuentro lo que necesito. La sombra que me das es perfecta, y tu cercanía al agua me permite beber sin alejarme demasiado. Para mí, lo importante no es lo grande que eres, sino lo bien que encajas en mi mundo.
+El pequeño árbol la observó en silencio, sabiendo que pronto se posaría en alguno de sus majestuosos hermanos. Pero, para su sorpresa, el ave descendió lentamente y aterrizó sobre su frágil tronco.
 
 ## scene-07
 
-El árbol pequeño quedó en silencio, reflexionando sobre las palabras del ave. Por primera vez, no se sintió menos que sus hermanos. Entendió que la vida tenía formas únicas de dar propósito a cada ser.
-
-Los días pasaron, y el árbol pequeño sintió algo nuevo: alegría. La avecilla cantaba al amanecer, sus trinos llenaban el aire con melodías que parecían una conversación con el río. Y pronto, el nido cobró vida con pequeños polluelos que piaban en su refugio.
+—¿Por qué has decidido construir tu nido en mí y no en mis grandes hermanos? —preguntó el árbol con timidez, sus hojas temblando con el viento.
 
 ## scene-08
 
-El árbol ya no se comparaba más con sus hermanos. Comprendió que cada ser encuentra su propósito a su debido tiempo. Y así, bajo la suave melodía del río, el pequeño árbol abrazó con gratitud su lugar en el mundo, sabiendo que, a pesar de sus diferencias eso no significaba ser menos importante que los demás.
+El ave, mientras entretejía su nido con ramas finas y suaves, respondió con dulzura:
+
+## scene-09
+
+—Porque aquí, junto al río, encuentro lo que necesito. La sombra que me das es perfecta, y tu cercanía al agua me permite beber sin alejarme demasiado. Para mí, lo importante no es lo grande que eres, sino lo bien que encajas en mi mundo.
+
+## scene-10
+
+El árbol pequeño quedó en silencio, reflexionando sobre las palabras del ave. Por primera vez, no se sintió menos que sus hermanos. Entendió que la vida tenía formas únicas de dar propósito a cada ser.
+
+## scene-11
+
+Los días pasaron, y el árbol pequeño sintió algo nuevo: alegría. La avecilla cantaba al amanecer, sus trinos llenaban el aire con melodías que parecían una conversación con el río. Y pronto, el nido cobró vida con pequeños polluelos que piaban en su refugio.
+
+## scene-12
+
+El árbol ya no se comparaba más con sus hermanos. Comprendió que cada ser encuentra su propósito a su debido tiempo.
+
+## scene-13
+
+Y así, bajo la suave melodía del río, el pequeño árbol abrazó con gratitud su lugar en el mundo, sabiendo que, a pesar de sus diferencias eso no significaba ser menos importante que los demás.
 
 *Y Colorín colorado, esta historia y este cuento se han acabado.*

@@ -163,42 +163,86 @@ for i, hz in enumerate([587, 880, 659, 988, 784]):
     voice(bus, 0.16 + i * 0.44, hz, 0.22, decay=0.38, pan=-0.5 + i * 0.25, timbre='bell')
 cue(3, bus)
 
-# Scene 04 (3.2s, wind): sweeping soft dawn breeze + cheerful songbird warble + warm landing harp bloom
+# Scene 06 (3.2s, landing): sweeping soft dawn breeze + cheerful songbird warble + warm landing harp bloom
 bus = track(3.2)
 for i in range(4):
     brush(bus, 0.12 + i * 0.34, 1.55, 0.10, 180 + i * 65, 1100 + i * 280, pan=0.55 - i * 0.36, grain=0.5)
 warble(bus, 0.65, 1760, 0.48, pan=-0.18)
 voice(bus, 1.65, 523, 0.30, decay=0.42, pan=-0.15, timbre='harp')
 voice(bus, 1.88, 659, 0.28, decay=0.46, pan=0.18, timbre='harp')
-cue(4, bus)
+cue(6, bus)
 
-# Scene 05 (3.0s, leaf-trail): panning soft leaf rustles + three tender shy harp/wood notes
+# Scene 07 (3.0s, leaf-trail): panning soft leaf rustles + three tender shy harp/wood notes
 bus = track(3.0)
 for i in range(5):
     brush(bus, 0.14 + i * 0.42, 0.72, 0.11, 480, 4600, pan=-0.55 + i * 0.27, grain=1.2)
 for i, (hz, timbre) in enumerate([(330, 'harp'), (392, 'wood'), (494, 'harp')]):
     voice(bus, 0.38 + i * 0.62, hz, 0.30, decay=0.36, pan=-0.2 + i * 0.2, timbre=timbre)
-cue(5, bus)
+cue(7, bus)
 
-# Scene 06 (3.0s, kindness): comforting warm harp chord + subtle river-droplet sparkle
+# Scene 08 (3.0s, weaving): comforting warm harp chord + subtle river-droplet sparkle
 bus = track(3.0)
 for i, hz in enumerate([262, 330, 392, 523, 659]):
     voice(bus, 0.12 + i * 0.22, hz, 0.32 / (1 + i * 0.1), decay=0.48, pan=-0.3 + i * 0.15, timbre='harp')
 bubbles(bus, 0.9, 1.4, 80, 0.14, 780)
-cue(6, bus)
+cue(8, bus)
 
-# Scene 07 (3.2s, meadow): morning songbird call + 3 playful high nestling chirps + wood/harp arpeggio
+# Scene 11 (3.2s, dawn chorus): morning songbird call + 3 playful high nestling chirps + wood/harp arpeggio
 bus = track(3.2)
 warble(bus, 0.15, 1860, 0.42, pan=-0.35)
 for i, (start, hz, pan) in enumerate([(1.05, 2520, -0.1), (1.36, 2860, 0.15), (1.68, 2680, 0.35)]):
     warble(bus, start, hz, 0.20, pan=pan)
 for i, (hz, timbre) in enumerate([(392, 'wood'), (494, 'harp'), (587, 'wood'), (784, 'harp')]):
     voice(bus, 0.28 + i * 0.44, hz, 0.28, decay=0.34, pan=-0.35 + i * 0.23, timbre=timbre)
-cue(7, bus)
+cue(11, bus)
 
-# Scene 08 (3.5s, golden-leaves): shimmering golden leaf breeze + warm major-9th harp & bell wind-chime cadence
+# Scene 13 (3.5s, golden-leaves): shimmering golden leaf breeze + warm major-9th harp & bell wind-chime cadence
 bus = track(3.5)
 brush(bus, 0.0, 3.4, 0.06, 560, 4100, grain=1.25)
 for i, (hz, timbre) in enumerate([(262, 'harp'), (392, 'harp'), (494, 'bell'), (587, 'bell'), (784, 'bell'), (523, 'harp')]):
     voice(bus, 0.14 + i * 0.36, hz, 0.29 / (1 + i * 0.12), decay=0.56, pan=-0.4 + i * 0.16, timbre=timbre)
-cue(8, bus)
+cue(13, bus)
+
+
+# Keep the additional scenes after the original cues to preserve their seeded sound.
+# Scene 04: birds in distant treetops and a feather drifting to the water.
+bus = track(3.3)
+brush(bus, .04, 2.9, .14, 290, 2300, grain=.6)
+warble(bus, .2, 1340, .17, .62)
+warble(bus, .86, 1590, .12, .33)
+for i, hz in enumerate([494, 392, 330]):
+    voice(bus, .52 + .64*i, hz, .33, .46, .5 - i*.3)
+bubbles(bus, 2.49, .32, 42, .14, 680)
+cue(4, bus)
+
+# Scene 05: a pair of wingbeats on each pass across the river.
+bus = track(3.25)
+for i, pan in enumerate([.3, -.52, .1]):
+    for j in range(2):
+        brush(bus, .06 + .87*i + .24*j, .43, .19, 250, 2550, pan, .63)
+    voice(bus, .16 + .87*i, [392, 523, 659][i], .25, .35, pan)
+warble(bus, 1.42, 1630, .2, -.48)
+cue(5, bus)
+
+# Scene 09: droplets catch the light in the shade of the branches.
+bus = track(3.18)
+for i, hz in enumerate([440, 554, 659, 880]):
+    start = .16 + i*.48
+    bubbles(bus, start, .38, 95, .16, 620)
+    voice(bus, start+.1, hz, .27, .37, -.52 + i*.24)
+cue(9, bus)
+
+# Scene 10: a quiet moment of recognition.
+bus = track(3.24)
+for i, hz in enumerate([262, 392, 523]):
+    voice(bus, .2 + .43*i, hz, .27, .6, -.18 + i*.18)
+brush(bus, .33, 2.64, .035, 520, 1840, grain=.66)
+cue(10, bus)
+
+# Scene 12: the elder and the sapling answer in harmony.
+bus = track(3.45)
+for i, hz in enumerate([294, 440, 587]):
+    voice(bus, .14 + .44*i, hz, .28, .48, .42)
+    voice(bus, .38 + .44*i, hz*1.25, .25, .5, -.38, 'bell')
+brush(bus, 1.21, 2.06, .045, 640, 2200, grain=.65)
+cue(12, bus)

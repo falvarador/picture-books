@@ -1,5 +1,25 @@
 // Single-color button icons in a 24 × 24 view box.
+const riverIcons = {
+  'moon-feather': 'M1 23L13 10L5 16Q4 3 22 1Q22 8 19 11L14 12L17 14Q14 18 7 18L3 23Z',
+  'scouting-flight': 'M1 5Q8 5 12 12Q14 6 23 3Q16 10 13 18L11 19Q8 12 1 5Z',
+  'river-shade': 'M12 2Q15 7 19 13A8 8 0 1 1 5 13Q9 7 12 2M8 13Q7 18 14 19Q6 21 8 13',
+  'new-buds': 'M11 23L10 13Q0 13 1 3Q12 4 12 12Q13 3 23 2Q24 12 14 14L13 23Z',
+  'shared-light': 'M8 1Q9 9 16 10Q9 11 8 19Q7 11 0 10Q7 9 8 1M18 10Q19 16 24 17Q19 18 18 24Q17 18 12 17Q17 16 18 10',
+  'river-current': 'M12 1C10 6 6 8 6 12A6 6 0 1 0 18 12C18 8 14 6 12 1M4 14C-5 20 29 20 20 14C36 25-12 25 4 14',
+  'canopy-light': 'M12 1L14 7L20 4L17 10L23 12L17 14L20 20L14 17L12 23L10 17L4 20L7 14L1 12L7 10L4 4L10 7ZM12 8A4 4 0 1 0 12 16A4 4 0 1 0 12 8',
+  'river-whisper': 'M19 16A8 8 0 0 1 10 3A10 10 0 1 0 19 16M17 2Q17 7 12 7Q17 7 17 12Q17 7 22 7Q17 7 17 2',
+  'first-landing': 'M1 12L5 10Q8 4 12 11Q15 6 23 3Q22 12 16 14L23 18C13 21 8 20 5 13ZM8 10A1 1 0 1 0 8 12A1 1 0 1 0 8 10',
+  'shy-leaves': 'M2 22Q6 15 16 9Q8 12 5 16C3 5 14 7 22 2Q22 22 7 18L4 23Z',
+  'weave-nest': 'M1 12Q12 16 23 12Q21 22 12 22Q3 22 1 12M4 11C3 2 12 1 11 12ZM13 12C11-1 22 2 20 11Z',
+  'dawn-chorus': 'M8 5L21 2V16A4 3.5 0 1 1 19 13V7L10 9V19A4 3.5 0 1 1 8 16Z',
+  'golden-embrace': 'M12 22C-10 7 5-3 12 6C19-3 34 7 12 22M12 17Q12 12 7 12Q12 12 12 7Q12 12 17 12Q12 12 12 17',
+};
+
+export type RiverEffect = keyof typeof riverIcons;
+export const isRiverEffect = (effect: string): effect is RiverEffect => Object.hasOwn(riverIcons, effect);
+
 export const effectIcons = {
+  ...riverIcons,
   meadow: 'M11 10C1-6-4 8 6 13C-2 17 6 25 11 16V10M13 10C23-6 28 8 18 13C26 17 18 25 13 16Z',
   kindness: 'M12 21C-8 9 5-2 12 6C19-2 32 9 12 21Z',
   sunbeams: 'M12 0L14 6L20 3L18 9L24 12L18 14L21 21L14 18L12 24L10 18L3 21L6 14L0 12L6 9L3 3L10 6Z',
