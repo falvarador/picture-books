@@ -6,6 +6,7 @@ import { effectIcons, type Effect } from './features/story-reader/effect-icons';
 
 const subject = z.union([z.string(), z.array(z.object({
   character: z.string(),
+  attachedTo: z.string().optional(),
   pose: z.string().optional(),
   x: z.number().min(0).max(100),
   y: z.number().min(0).max(100),

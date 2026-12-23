@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { effectIcons } from './effect-icons';
+import { effectIcons, isRiverEffect } from './effect-icons';
 import Diorama from './Diorama.astro';
 import TransitionWipe from './TransitionWipe.astro';
 import { publicAsset, withBase } from '../../shared/utils/public-asset';
@@ -26,7 +26,7 @@ const { interaction } = scene;
   data-highlight-sfx={cue}
   data-ambience={publicAsset(scene.ambience)}
   data-effect={interaction?.effect}
-  class:list={{ illustrated: Array.isArray(scene.layers.subject) }}
+  class:list={{ illustrated: Array.isArray(scene.layers.subject), river: interaction && isRiverEffect(interaction.effect) }}
   aria-label={`Escena ${index + 1}: ${scene.label}`}
 >
   <div class="stage">
@@ -371,6 +371,41 @@ const { interaction } = scene;
     @media (max-aspect-ratio: 11/10) and (max-height: 38rem) {
       .illustrated .stage { padding-bottom: .75rem; }
       .illustrated article { line-height: 1.32; }
+    }
+    .river .magic button { -webkit-tap-highlight-color: transparent; }
+    .river .magic button:active { transform: scale(.97); }
+    @media (max-aspect-ratio: 11/10) {
+      .river {
+        --dock: max(5.25rem, calc(4.5rem + env(safe-area-inset-bottom)));
+        --min-art: min(35dvh, 15rem);
+        & .stage {
+          grid-template-rows: minmax(var(--min-art), 1fr) auto;
+          padding-bottom: var(--dock);
+          height: 100dvh;
+        }
+        & article {
+          width: min(93%, 39rem);
+          max-height: calc(100dvh - var(--min-art) - var(--dock));
+          overflow: auto;
+        }
+        & .end { margin-top: .5em; }
+      }
+    }
+    @media (max-height: 38rem) {
+      .river { --dock: .65rem; }
+    }
+    @media (max-height: 46rem) {
+      .river {
+        & article { line-height: 1.3; font-size: clamp(.94rem, 2.35dvh, 1rem); }
+        & article p + p, & .magic { margin-top: .45em; }
+        & h2 { margin-bottom: .3em; }
+      }
+    }
+    @media (max-height: 38rem) and (aspect-ratio > 11/10) {
+      .river {
+        & .stage { height: 100dvh; }
+        & article { width: 42vw; }
+      }
     }
   }
 </style>

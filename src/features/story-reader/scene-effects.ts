@@ -1,8 +1,9 @@
-import type { Effect } from './effect-icons';
+import { isRiverEffect, type Effect } from './effect-icons';
+import { playRiverEffect, type RiverShape } from './river-effects';
 
 const svgNS = 'http://www.w3.org/2000/svg';
-type Shape = 'star' | 'heart' | 'butterfly' | 'ray' | 'drop' | 'ripple' | 'stone' | 'leaf' | 'twig' | 'wind' | 'firefly';
-type Frame = [x: number, y: number, scale?: number, angle?: number, opacity?: number];
+export type Shape = 'star' | 'heart' | 'butterfly' | 'ray' | 'drop' | 'ripple' | 'stone' | 'leaf' | 'twig' | 'wind' | 'firefly' | RiverShape;
+export type Frame = [x: number, y: number, scale?: number, angle?: number, opacity?: number, offset?: number];
 type Point = [x: number, y: number];
 
 const transform = ([x, y, scale = 1, angle = 0]: Frame) =>
@@ -17,7 +18,7 @@ export function playSceneEffect(cast: HTMLElement, effect: Exclude<Effect, 'gold
   art.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none';
   const animations: Animation[] = [];
   const actors = new Map<string, HTMLElement>();
-  cast.querySelectorAll<HTMLElement>('.actor').forEach(actor => {
+  cast.querySelectorAll<HTMLElement>('.actor, .attachment').forEach(actor => {
     const role = actor.querySelector<HTMLElement>('.pose')?.dataset.role;
     if (role) actors.set(role, actor);
   });
@@ -40,7 +41,9 @@ export function playSceneEffect(cast: HTMLElement, effect: Exclude<Effect, 'gold
     use.setAttribute('href', '#fx-' + shape);
     group.append(use);
     art.append(group);
-    animate(group, frames.map(frame => ({ transform: transform(frame), opacity: frame[4] ?? 1 })), duration, delay, easing);
+    animate(group, frames.map(frame => ({
+      transform: transform(frame), opacity: frame[4] ?? 1, offset: frame[5] ?? null,
+    })), duration, delay, easing);
     return use;
   }
 
@@ -99,10 +102,12 @@ export function playSceneEffect(cast: HTMLElement, effect: Exclude<Effect, 'gold
     });
   }
 
-  if (['sunbeams', 'bridge', 'leaf-trail', 'wind'].includes(effect)) cast.prepend(art);
+  if (['sunbeams', 'bridge', 'leaf-trail', 'wind', 'canopy-light'].includes(effect)) cast.prepend(art);
   else cast.append(art);
 
-  switch (effect) {
+  if (isRiverEffect(effect)) {
+    playRiverEffect(effect, { actors, anchor, animate, paint, twinkle, ripple });
+  } else switch (effect) {
     case 'meadow': {
       ['stegosaurus', 'longneck', 'duckbill', 'triceratops'].forEach((role,i) => {
         const [x,y] = anchor(role, .5, .96);

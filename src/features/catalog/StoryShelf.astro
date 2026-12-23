@@ -1,10 +1,561 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { publicAsset, withBase } from '../../shared/utils/public-asset';
 import StoryCard from './StoryCard.astro';
 
 interface Props { stories: CollectionEntry<'stories'>[] }
 const { stories } = Astro.props;
+const hasShelf = stories.length > 1;
 ---
-<main aria-label="Biblioteca de cuentos">
-  {stories.map((story, index) => <StoryCard story={story} index={index} stories={stories} />)}
-</main>
+<story-shelf data-active={stories[0]?.data.slug}>
+  <main aria-label="Biblioteca de cuentos">
+    <div class="hero-deck">
+      {stories.map((story, index) => (
+        <StoryCard
+          story={story}
+          index={index}
+          stories={stories}
+          active={index === 0}
+          hasShelf={hasShelf}
+        />
+      ))}
+
+      {hasShelf && (
+        <div class="shelf-dock" aria-label="Selector de cuentos">
+          <div class="shelf-shell">
+            <button type="button" class="shelf-arrow prev" aria-label="Cuento anterior">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path d="M15 6l-6 6 6 6" />
+              </svg>
+            </button>
+
+            <div class="shelf-track" role="tablist" aria-label="Cuentos de la colección">
+              {stories.map(({ data }, index) => (
+                <button
+                  type="button"
+                  role="tab"
+                  id={`story-tab-${data.slug}`}
+                  class="shelf-item"
+                  data-slug={data.slug}
+                  aria-selected={index === 0 ? 'true' : 'false'}
+                  tabindex={index === 0 ? 0 : -1}
+                >
+                  <img
+                    src={publicAsset(data.cover) ?? withBase('/favicon.svg')}
+                    alt=""
+                    width="96"
+                    height="60"
+                    loading="eager"
+                  />
+                  <span class="shelf-meta">
+                    <strong class="shelf-title">{data.title}</strong>
+                    <small>{data.readingTime} · {data.scenes.length} escenas</small>
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <button type="button" class="shelf-arrow next" aria-label="Cuento siguiente">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+
+    <div class="chapters-deck">
+      {stories.map(({ data }, index) => {
+        const path = withBase(`/stories/${data.slug}/`);
+        return (
+          <section
+            class="chapters"
+            id={`chapters-${data.slug}`}
+            data-chapters-slug={data.slug}
+            aria-label={`Escenas de ${data.title}`}
+            hidden={index !== 0 ? true : undefined}
+          >
+            <h2>Escenas del cuento</h2>
+            <p>{data.summary}</p>
+            <ol>
+              {data.scenes.map((scene, i) => (
+                <li>
+                  <a href={`${path}#${scene.id}`}>
+                    <img
+                      src={publicAsset(scene.layers.far) ?? publicAsset(data.cover) ?? withBase('/favicon.svg')}
+                      alt=""
+                      loading="lazy"
+                    />
+                    <span>{i + 1}</span>{scene.label}
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <a class="back-top" href={`#${data.slug}`}>Volver a la portada</a>
+          </section>
+        );
+      })}
+    </div>
+  </main>
+</story-shelf>
+
+<style>
+  @property --fade-start {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --fade-end {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @layer components {
+    story-shelf {
+      display: block;
+    }
+
+    .hero-deck {
+      position: relative;
+    }
+
+    .shelf-dock {
+      position: absolute;
+      inset-inline: 0;
+      bottom: max(0.85rem, 2.2dvh);
+      z-index: 15;
+      display: flex;
+      justify-content: center;
+      padding-inline: clamp(0.75rem, 3vw, 2rem);
+      pointer-events: none;
+      view-transition-name: shelf-dock;
+    }
+
+    .shelf-shell {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      max-width: min(94vw, 56rem);
+      padding: 0.45rem;
+      border-radius: 1.4rem;
+      background: oklch(0.18 0.032 162 / 0.84);
+      backdrop-filter: blur(12px);
+      border: 1px solid #fff1c545;
+      box-shadow: 0 12px 32px #06150f80;
+    }
+
+    .shelf-track {
+      display: flex;
+      align-items: stretch;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      scroll-snap-type: inline proximity;
+      scroll-padding-inline: 1.5rem;
+      padding: 0.1rem;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    @supports (animation-timeline: scroll(self inline)) {
+      .shelf-track {
+        --fade-size: 2rem;
+        mask:
+          linear-gradient(black, black) no-clip subtract,
+          linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+          linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+        animation:
+          shelf-fade-start linear both,
+          shelf-fade-end linear both;
+        animation-timeline: scroll(self inline);
+        animation-range:
+          0 var(--fade-size),
+          calc(100% - var(--fade-size)) 100%;
+      }
+    }
+
+    @keyframes shelf-fade-start {
+      to {
+        --fade-start: var(--fade-size);
+      }
+    }
+
+    @keyframes shelf-fade-end {
+      from {
+        --fade-end: var(--fade-size);
+      }
+    }
+
+    .shelf-item {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      display: grid;
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 14.5rem;
+      max-width: 19rem;
+      padding: 0.4rem 0.75rem 0.48rem 0.4rem;
+      border-radius: 1rem;
+      border: 1.5px solid transparent;
+      background: oklch(1 0 0 / 0.04);
+      color: #fff4d6;
+      text-align: left;
+      transition:
+        background-color var(--duration-fast) var(--ease-out-silk),
+        border-color var(--duration-fast) var(--ease-out-silk);
+
+      & img {
+        width: 4.5rem;
+        height: 2.9rem;
+        object-fit: cover;
+        border-radius: 0.62rem;
+        border: 1px solid #fff1c535;
+      }
+
+      &:hover:not([aria-selected='true']) {
+        background: oklch(1 0 0 / 0.1);
+        border-color: #fff1c555;
+      }
+
+      &[aria-selected='true'] {
+        background: oklch(0.95 0.06 90 / 0.16);
+        border-color: #ffda79;
+
+        &::after {
+          content: '';
+          position: absolute;
+          inset: auto 0.85rem 0.15rem;
+          border-block-end: 3px solid #ffda79;
+          border-radius: 99px;
+        }
+      }
+    }
+
+    .shelf-meta {
+      min-width: 0;
+    }
+
+    .shelf-title {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      font: 850 0.88rem/1.18 var(--font-body);
+    }
+
+    .shelf-meta small {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #f5e2b5bf;
+      margin-top: 0.15rem;
+    }
+
+    .shelf-arrow {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 2.4rem;
+      height: 2.4rem;
+      border-radius: 50%;
+      border: 1px solid #fff1c545;
+      background: #102a20cc;
+      color: #ffdf8c;
+      transition: background-color var(--duration-fast) var(--ease-out-silk);
+
+      &:hover {
+        background: #285038;
+      }
+
+      & svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    }
+
+    .chapters {
+      background: #fff6db;
+      color: #1f3e2e;
+      text-align: center;
+      padding: 5rem 5vw;
+
+      &[hidden] {
+        display: none;
+      }
+
+      & h2 {
+        font-size: clamp(2rem, 4vw, 3.6rem);
+      }
+
+      & p {
+        font-weight: 600;
+        max-width: 62ch;
+        margin: 1.25rem auto 2.5rem;
+      }
+
+      & ol {
+        display: grid;
+        max-width: 82rem;
+        margin: 0 auto 3rem;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+        gap: 2rem 1.4rem;
+        text-align: left;
+      }
+
+      & li a {
+        display: block;
+        text-decoration: none;
+        position: relative;
+        font-weight: 850;
+        font-size: 1.1rem;
+      }
+
+      & span {
+        position: absolute;
+        top: 0.75rem;
+        left: 0.75rem;
+        border-radius: 50%;
+        background: #fff6db;
+        width: 2rem;
+        line-height: 2rem;
+        text-align: center;
+      }
+
+      & img {
+        aspect-ratio: 16/9;
+        object-fit: cover;
+        width: 100%;
+        border-radius: 1.1rem;
+        margin-bottom: 0.6rem;
+      }
+
+      & .back-top {
+        font-weight: 800;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .chapters li a {
+        transition: transform 0.25s ease;
+      }
+      .chapters li a:hover {
+        transform: translate3d(0, -4px, 0);
+      }
+    }
+
+    @media (max-width: 44rem) {
+      .shelf-arrow {
+        display: none;
+      }
+
+      .shelf-shell {
+        padding: 0.35rem;
+        border-radius: 1.15rem;
+      }
+
+      .shelf-item {
+        min-width: 12.2rem;
+        max-width: 14.5rem;
+        grid-template-columns: 3.4rem minmax(0, 1fr);
+        gap: 0.5rem;
+        padding: 0.35rem 0.6rem 0.42rem 0.35rem;
+
+        & img {
+          width: 3.4rem;
+          height: 2.35rem;
+        }
+      }
+
+      .shelf-title {
+        font-size: 0.8rem;
+      }
+
+      .shelf-meta small {
+        font-size: 0.7rem;
+      }
+    }
+
+    @media (max-height: 38rem) and (min-aspect-ratio: 11/10) {
+      .shelf-dock {
+        bottom: 0.45rem;
+      }
+
+      .shelf-item {
+        padding: 0.3rem 0.65rem 0.38rem 0.3rem;
+
+        & img {
+          width: 3.5rem;
+          height: 2.2rem;
+        }
+      }
+    }
+  }
+</style>
+
+<script>
+  import { prefersReducedMotion } from '../parallax-engine/parallax-math';
+
+  class StoryShelf extends HTMLElement {
+    private tabs: HTMLButtonElement[] = [];
+    private cards: HTMLElement[] = [];
+    private chapters: HTMLElement[] = [];
+    private prevBtn: HTMLButtonElement | null = null;
+    private nextBtn: HTMLButtonElement | null = null;
+
+    connectedCallback() {
+      this.tabs = Array.from(this.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+      this.cards = Array.from(this.querySelectorAll<HTMLElement>('story-card'));
+      this.chapters = Array.from(this.querySelectorAll<HTMLElement>('[data-chapters-slug]'));
+      this.prevBtn = this.querySelector<HTMLButtonElement>('.shelf-arrow.prev');
+      this.nextBtn = this.querySelector<HTMLButtonElement>('.shelf-arrow.next');
+
+      if (this.tabs.length > 1) {
+        this.tabs.forEach((tab) => {
+          tab.addEventListener('click', this.onTabClick);
+          tab.addEventListener('keydown', this.onTabKeydown);
+        });
+        this.prevBtn?.addEventListener('click', this.onPrev);
+        this.nextBtn?.addEventListener('click', this.onNext);
+        this.addEventListener('story:select', this.onStorySelect);
+        window.addEventListener('hashchange', this.syncFromHash);
+        this.syncFromHash();
+      }
+    }
+
+    disconnectedCallback() {
+      this.tabs.forEach((tab) => {
+        tab.removeEventListener('click', this.onTabClick);
+        tab.removeEventListener('keydown', this.onTabKeydown);
+      });
+      this.prevBtn?.removeEventListener('click', this.onPrev);
+      this.nextBtn?.removeEventListener('click', this.onNext);
+      this.removeEventListener('story:select', this.onStorySelect);
+      window.removeEventListener('hashchange', this.syncFromHash);
+    }
+
+    private get activeIndex(): number {
+      return Math.max(
+        0,
+        this.tabs.findIndex((tab) => tab.dataset.slug === this.dataset.active)
+      );
+    }
+
+    private step(delta: number, focusTab = false) {
+      const nextIdx = (this.activeIndex + delta + this.tabs.length) % this.tabs.length;
+      const slug = this.tabs[nextIdx]?.dataset.slug;
+      if (slug) this.select(slug, { animate: true, syncHash: true, focusTab });
+    }
+
+    private onPrev = () => this.step(-1);
+    private onNext = () => this.step(1);
+
+    private onTabClick = (event: Event) => {
+      const tab = event.currentTarget as HTMLButtonElement;
+      if (tab.dataset.slug) this.select(tab.dataset.slug);
+    };
+
+    private onTabKeydown = (event: KeyboardEvent) => {
+      const { key } = event;
+      if (key === 'ArrowRight') {
+        event.preventDefault();
+        this.step(1, true);
+      } else if (key === 'ArrowLeft') {
+        event.preventDefault();
+        this.step(-1, true);
+      } else if (key === 'Home') {
+        event.preventDefault();
+        const slug = this.tabs[0]?.dataset.slug;
+        if (slug) this.select(slug, { animate: true, syncHash: true, focusTab: true });
+      } else if (key === 'End') {
+        event.preventDefault();
+        const slug = this.tabs.at(-1)?.dataset.slug;
+        if (slug) this.select(slug, { animate: true, syncHash: true, focusTab: true });
+      }
+    };
+
+    private onStorySelect = (event: Event) => {
+      const slug = (event as CustomEvent<{ slug?: string }>).detail?.slug;
+      if (!slug) return;
+      this.select(slug, { animate: true, syncHash: true });
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+    };
+
+    private syncFromHash = () => {
+      const hash = location.hash.slice(1);
+      if (!hash) return;
+      const isChapters = hash.startsWith('chapters-');
+      const slug = isChapters ? hash.slice('chapters-'.length) : hash;
+      if (!this.tabs.some((tab) => tab.dataset.slug === slug)) return;
+      this.select(slug, { animate: false, syncHash: false });
+      if (isChapters) {
+        requestAnimationFrame(() => {
+          document.getElementById(hash)?.scrollIntoView({ behavior: 'instant' });
+        });
+      }
+    };
+
+    select(
+      slug: string,
+      { animate = true, syncHash = true, focusTab = false } = {}
+    ) {
+      if (slug === this.dataset.active) {
+        if (focusTab) {
+          this.tabs.find((t) => t.dataset.slug === slug)?.focus();
+        }
+        return;
+      }
+
+      const update = () => {
+        this.dataset.active = slug;
+        for (const tab of this.tabs) {
+          const isActive = tab.dataset.slug === slug;
+          tab.setAttribute('aria-selected', String(isActive));
+          tab.tabIndex = isActive ? 0 : -1;
+          if (isActive) {
+            tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            if (focusTab) tab.focus();
+          }
+        }
+        for (const card of this.cards) {
+          card.hidden = card.id !== slug;
+        }
+        for (const section of this.chapters) {
+          section.hidden = section.dataset.chaptersSlug !== slug;
+        }
+        if (syncHash) {
+          history.replaceState(null, '', `#${slug}`);
+        }
+      };
+
+      const doc = document as Document & {
+        startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+      };
+
+      if (animate && typeof doc.startViewTransition === 'function' && !prefersReducedMotion()) {
+        try {
+          const transition = doc.startViewTransition(update);
+          transition.finished.catch(() => {});
+        } catch {
+          update();
+        }
+      } else {
+        update();
+      }
+    }
+  }
+
+  if (!customElements.get('story-shelf')) {
+    customElements.define('story-shelf', StoryShelf);
+  }
+</script>
