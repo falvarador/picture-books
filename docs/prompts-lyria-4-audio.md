@@ -1,5 +1,7 @@
 # Lyria 4 Audio Cue Prompt Guide: *Pie Pequeño y el Gran Árbol Dorado*
 
+The shipped soundtrack is synthesized locally with [the audio renderer](../tools/audio/render.py). The prompts below are optional alternatives. The reader uses `ambience` for continuous loops and `highlightSfx` for taps. It lowers ambience to 40% of its usual level during a cue and restores it over 680 ms.
+
 All audio in this collection follows a strict **Voice-First Mixing Rule**:
 - Every sound cue is designed to sit **softly underneath a parent or teacher reading aloud**.
 - Keep generated cues **short (`1.2s–3.5s`)**, **gentle (`-24 LUFS` to `-28 LUFS`)**, with **soft attack envelopes**, **no sharp transients**, **no vocals**, **no heavy drums/percussion**, and **no busy counter-melodies** that compete with spoken storytelling.

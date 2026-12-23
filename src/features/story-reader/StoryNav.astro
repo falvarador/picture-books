@@ -390,7 +390,8 @@ const timeLabels: Record<SceneSummary['timeOfDay'], string> = {
     }
     @media (max-height: 38rem) and (max-width: 26rem) {
       .nav-status { display: none; }
-      .nav-step { width: clamp(2rem, 100vw / 3 - 4.55rem, 2.75rem); }
+      .nav-step { width: clamp(2rem, 100vw / 3 - 4.8rem, 2.75rem); }
+      :global(story-book:has(story-audio)) .story-nav { right: 10.2rem; }
     }
   }
 </style>

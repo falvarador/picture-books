@@ -93,12 +93,15 @@ const { pageTurnSfx = '', storySlug } = Astro.props;
   import { StoryMixer } from './story-mixer';
 
   type SceneSound = { ambience?: string; highlightSfx?: string; isInitial?: boolean };
+  type AudioSession = { type: string };
 
   class StoryAudioElement extends HTMLElement {
     private context?: AudioContext;
     private mixer?: StoryMixer;
     private scene: SceneSound = {};
     private enabled = false;
+    private session = (navigator as Navigator & { audioSession?: AudioSession }).audioSession;
+    private previousType?: string;
     private timer?: number;
     private listeners?: AbortController;
     private toggle!: HTMLButtonElement;
@@ -107,15 +110,18 @@ const { pageTurnSfx = '', storySlug } = Astro.props;
     connectedCallback() {
       this.listeners = new AbortController();
       const { signal } = this.listeners;
-      this.toggle = this.querySelector('.audio-toggle')!;
-      this.volume = this.querySelector('.volume-slider')!;
+      this.toggle = this.querySelector<HTMLButtonElement>('.audio-toggle')!;
+      this.volume = this.querySelector<HTMLInputElement>('.volume-slider')!;
       if (!window.AudioContext) {
         this.hidden = true;
         return;
       }
       this.toggle.addEventListener('click', this.toggleSound, { signal });
       this.volume.addEventListener('input', () => {
-        if (this.audible) this.mixer?.setVolume(this.volume.valueAsNumber);
+        if (this.audible) {
+          this.resume();
+          this.mixer?.setVolume(this.volume.valueAsNumber);
+        }
       }, { signal });
       document.addEventListener('story:scene-change', this.changeScene, { signal });
       document.addEventListener('story:play-highlight', this.interact, { signal });
@@ -128,7 +134,7 @@ const { pageTurnSfx = '', storySlug } = Astro.props;
 
     disconnectedCallback() {
       this.listeners?.abort();
-      clearTimeout(this.timer);
+      this.quiet();
       this.mixer?.close();
       this.mixer = undefined;
       this.context = undefined;
@@ -139,45 +145,80 @@ const { pageTurnSfx = '', storySlug } = Astro.props;
       return this.enabled && !document.hidden && !document.documentElement.hasAttribute('data-paused');
     }
 
+    private get interrupted() {
+      return this.audible && this.context?.state !== 'running';
+    }
+
     private updateControls() {
-      this.dataset.muted = String(!this.enabled);
-      const label = this.enabled ? 'Silenciar el cuento' : 'Activar sonido';
+      const active = this.enabled && !this.interrupted;
+      this.dataset.muted = String(!active);
+      const label = this.interrupted ? 'Reanudar sonido' : active ? 'Silenciar el cuento' : 'Activar sonido';
       this.toggle.title = label;
       this.toggle.setAttribute('aria-label', label);
-      this.toggle.setAttribute('aria-pressed', String(this.enabled));
-      this.querySelector<HTMLElement>('.volume-control')!.hidden = !this.enabled;
+      this.toggle.setAttribute('aria-pressed', String(active));
+      this.querySelector<HTMLElement>('.volume-control')!.hidden = !active;
+    }
+
+    // Request media playback only while the reader has opted into sound.
+    private playbackSession(on: boolean) {
+      if (!this.session) return;
+      try {
+        if (on && this.previousType === undefined) {
+          this.previousType = this.session.type;
+          this.session.type = 'playback';
+        } else if (!on && this.previousType !== undefined) {
+          if (this.session.type === 'playback') this.session.type = this.previousType;
+          this.previousType = undefined;
+        }
+      } catch {
+        // Web Audio also works in browsers without configurable sessions.
+        this.session = undefined;
+      }
     }
 
     private toggleSound = () => {
-      if (!this.context) {
+      if (!this.context || this.context.state === 'closed') {
         try {
+          this.playbackSession(true);
           this.context = new AudioContext();
           this.mixer = new StoryMixer(this.context);
+          this.context.addEventListener('statechange', this.contextChanged, { signal: this.listeners?.signal });
         } catch {
-          this.hidden = true;
+          this.playbackSession(false);
           return;
         }
       }
-      this.enabled = !this.enabled;
-      this.updateControls();
+      this.enabled = !this.enabled || this.interrupted;
       this.sync();
     };
+
+    private contextChanged = () => {
+      this.updateControls();
+      if (!this.audible) return;
+      if (this.context?.state === 'running') this.sync();
+      else this.mixer?.silence();
+    };
+
+    // Mobile browsers may require resume() inside the tap, before any fetch or await.
+    private resume() {
+      const context = this.context;
+      if (context && context.state !== 'running' && context.state !== 'closed') {
+        void context.resume().catch(() => this.updateControls());
+      }
+    }
 
     private quiet = () => {
       clearTimeout(this.timer);
       this.mixer?.silence();
+      this.playbackSession(false);
     };
 
     private sync = () => {
+      this.updateControls();
       if (!this.audible) return this.quiet();
       if (!this.context || !this.mixer) return;
-      if (this.context.state !== 'running') {
-        void this.context.resume().catch(() => {
-          this.enabled = false;
-          this.updateControls();
-          this.quiet();
-        });
-      }
+      this.playbackSession(true);
+      this.resume();
       this.mixer.setVolume(this.volume.valueAsNumber);
       this.prepare();
     };
@@ -204,6 +245,7 @@ const { pageTurnSfx = '', storySlug } = Astro.props;
       const { highlightSfx } = (event as CustomEvent<SceneSound>).detail;
       if (!this.audible || !highlightSfx) return;
       clearTimeout(this.timer);
+      this.resume();
       this.prepare();
       void this.mixer?.play(highlightSfx);
     };

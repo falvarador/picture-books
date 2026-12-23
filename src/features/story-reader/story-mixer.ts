@@ -21,7 +21,10 @@ export class StoryMixer {
   private cueVersion = 0;
   private buffers = new Map<string, Promise<AudioBuffer | null>>();
 
-  constructor(private context: AudioContext) {
+  private context: AudioContext;
+
+  constructor(context: AudioContext) {
+    this.context = context;
     this.master = context.createGain();
     this.master.gain.value = 0;
     this.master.connect(context.destination);
@@ -42,6 +45,10 @@ export class StoryMixer {
       return this.context.decodeAudioData(await response.arrayBuffer());
     }).catch(() => null);
     this.buffers.set(url, buffer);
+    // A lost mobile connection must not cache silence for the rest of the story.
+    void buffer.then(decoded => {
+      if (!decoded && this.buffers.get(url) === buffer) this.buffers.delete(url);
+    });
     if (this.buffers.size > 4) this.buffers.delete(this.buffers.keys().next().value!);
     return buffer;
   }

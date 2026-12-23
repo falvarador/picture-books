@@ -10,7 +10,7 @@ A multi-story collection of interactive web-based children's storybooks designed
 
 - **2.5D Layered Diorama Engine:** Each `100dvh` scene uses 4 depth planes (`data-depth`: `0.15`, `0.45`, `0.80`, `1.25`) with calibrated sticky scroll choreography and smooth pointer/mouse micro-parallax.
 - **Dynamic Time-of-Day Atmosphere:** Scenes transition smoothly between `dawn`, `day`, `dusk`, and `night` using reactive `oklch()` CSS custom properties for sky gradients, ambient light, card surfaces, and particle glow.
-- **Voice-First Subtle Audio (Lyria 4):** Optional Web Audio API controller (`<story-audio>`) muted by default, wired for soft page-turn cues (`page-turn.mp3`) and brief per-scene accents (`scene-XX-cue.mp3`) kept at low gain so they never overpower a human narrator.
+- **Sound for reading aloud** starts muted. Tap the speaker to enable ambience and volume controls. Tapping the art or action button plays a short effect and gently lowers the background. The reader fetches audio only after opt-in.
 - **Multi-Story Markdown Collection:** Stories live as typed Markdown entries in Astro Content Collections, making it easy to add new volumes without touching reader code.
 - **Native View Transitions API:** Seamless transitions from the storybook shelf (`/`) to each story reader (`/stories/[slug]`), with graceful degradation and `prefers-reduced-motion` support.
 - **3D preview:** Open `/forest-3d/` from the character gallery to walk, turn, zoom in and trigger a greeting or butterfly visit. Choose Emociones to see the 12 story reactions. Each illustrated scene links to the matching reaction. The library and reader stay independent of Three.js.
@@ -46,7 +46,7 @@ The preview in `src/features/forest-3d/` loads the animated Blender export throu
 ├── public/
 │   └── assets/
 │       └── pie-pequeno/
-│           ├── audio/               # page-turn.mp3 & scene-XX-cue.mp3
+│           ├── audio/               # Environment loops and interaction cues
 │           └── scene-01/            # layer-0.webp ... layer-3.webp
 └── src/
     ├── content/
@@ -99,10 +99,10 @@ npm run preview
 * `layer-3.webp` — Foreground framing & particles (transparent WebP)
 
 
-3. **Add optional Lyria 4 audio cues** under `public/assets/<slug>/audio/`:
-* `page-turn.mp3`
-* `scene-XX-cue.mp3`
-*(Missing audio files degrade silently without breaking the reader.)*
+3. **Add optional MP3 tracks** under `public/assets/<slug>/audio/` and reference their public paths in the story frontmatter.
+* Set `ambience` per scene. Use the same path for consecutive scenes in one location to keep the loop playing continuously.
+* Set `highlightSfx` per scene to synchronize a cue with the interaction. Use `pageTurnSfx` at story level for an optional page turn.
+* Missing tracks are skipped. After a mobile interruption, tap the speaker or the illustration to resume sound if it was enabled.
 
 
 4. Run `npm run build` — the new story appears automatically on the catalog shelf (`/`).
@@ -112,7 +112,7 @@ npm run preview
 ## Asset Pipeline Helpers
 
 * **Visual Layers:** Prompts for Google AI Studio / Nano Banana are documented in `docs/prompts-nano-banana-layers.md`. Layers 1–3 are generated on pure solid white (`#FFFFFF`) for clean background removal and WebP conversion.
-* **Audio Cues:** Prompts for Lyria 4 are documented in `docs/prompts-lyria-4-audio.md`. All cues are designed to be soft, brief, and unobtrusive under a live human narrator's voice.
+* **Audio** for Pie Pequeño includes eight ambient loops and twelve interaction cues. The MP3s are checked in. To regenerate them locally, run `blender -b --factory-startup --python-exit-code 1 --python tools/audio/render.py`. See `docs/prompts-lyria-4-audio.md` for alternative prompts.
 
 ---
 
